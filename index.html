@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4232'/%3E%3Cpath d='M32 50s-16-10.2-16-22.2C16 20.6 21.4 16 27.2 16c3.4 0 6.4 1.8 8 4.5 1.6-2.7 4.6-4.5 8-4.5 5.8 0 11.2 4.6 11.2 11.8C54.4 39.8 32 50 32 50z' fill='%23e63946' transform='translate(-3.2,0)'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#0f4232" />
@@ -1635,6 +1635,173 @@
       .rules-payout-grid { grid-template-columns: 1fr; }
       .turn-name { font-size: 21px; }
     }
+
+    /* ==========================================================================
+       RESPONSIVE LAYOUT (SAFE AREA, IPAD PORTRAIT/LANDSCAPE & DESKTOP)
+       ========================================================================== */
+    html, body, .app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .top-header {
+      padding-top: calc(16px + env(safe-area-inset-top));
+    }
+
+    .setup-hero {
+      padding-top: calc(18px + env(safe-area-inset-top));
+    }
+
+    .game-main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .desktop-side-panel {
+      display: none;
+      min-width: 0;
+    }
+
+    .archive-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--bg-emerald-light);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .choice-btn:hover:not(.active),
+      .king-btn:hover:not(.selected),
+      .unter-btn:hover:not(.placed),
+      .score-row:hover,
+      .btn-secondary:hover:not(:disabled),
+      .btn-mini-action:hover,
+      .profile-chip:hover:not(.selected),
+      .step-btn:hover:not(:disabled),
+      .mini-btn:hover:not(:disabled),
+      .btn-pill-sm:hover {
+        border-color: var(--bg-emerald-light);
+        background: var(--bg-card);
+      }
+
+      .player-chip:not(.locked):hover {
+        border-color: var(--bg-emerald-light);
+      }
+
+      .btn-primary:hover:not(:disabled),
+      .btn-emerald:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+    }
+
+    /* iPad Portrait (768px+) */
+    @media (min-width: 768px) {
+      .app-shell {
+        max-width: 720px;
+      }
+
+      .top-header {
+        padding: calc(18px + env(safe-area-inset-top)) 24px 22px;
+      }
+
+      .main-content,
+      .setup-body {
+        padding-left: 24px;
+        padding-right: 24px;
+      }
+
+      .setup-body .card {
+        padding: 24px;
+      }
+
+      .icon-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 17px;
+      }
+
+      .modal-box {
+        max-width: 560px;
+        padding: 24px;
+      }
+
+      .awards-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* iPad Landscape & Desktop (1024px+) */
+    @media (min-width: 1024px) {
+      .app-shell {
+        max-width: 1080px;
+      }
+
+      .top-header {
+        padding: calc(20px + env(safe-area-inset-top)) 28px 24px;
+      }
+
+      .main-content {
+        padding: 20px 28px;
+      }
+
+      .setup-body {
+        max-width: 760px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .game-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .desktop-side-panel {
+        position: sticky;
+        top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .desktop-side-panel .awards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .desktop-side-panel .history-list {
+        max-height: 420px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .tab-scores-mobile-only {
+        display: none;
+      }
+
+      .tabs.tabs-3 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .archive-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 20px;
+        align-items: start;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2831,24 +2998,29 @@
         </header>
       `;
 
+      const isWideViewport = window.innerWidth >= 1024;
+      const effectiveTab = (isWideViewport && state.pointsMode && state.activeTab === 'scores')
+        ? 'play'
+        : state.activeTab;
+
       const tabsHtml = state.pointsMode ? `
         <div class="tabs tabs-3">
-          <button type="button" data-tab="play" class="tab-btn ${state.activeTab === 'play' ? 'active' : ''}">Runde</button>
-          <button type="button" data-tab="scores" class="tab-btn ${state.activeTab === 'scores' ? 'active' : ''}">Punkte & Verlauf</button>
-          <button type="button" data-tab="archive" class="tab-btn ${state.activeTab === 'archive' ? 'active' : ''}">🏆 Archiv</button>
+          <button type="button" data-tab="play" class="tab-btn ${effectiveTab === 'play' ? 'active' : ''}">Runde</button>
+          <button type="button" data-tab="scores" class="tab-btn tab-scores-mobile-only ${effectiveTab === 'scores' ? 'active' : ''}">Punkte & Verlauf</button>
+          <button type="button" data-tab="archive" class="tab-btn ${effectiveTab === 'archive' ? 'active' : ''}">🏆 Archiv</button>
         </div>
       ` : `
         <div class="tabs">
-          <button type="button" data-tab="play" class="tab-btn ${state.activeTab === 'play' ? 'active' : ''}">Aktuelle Runde</button>
-          <button type="button" data-tab="archive" class="tab-btn ${state.activeTab === 'archive' ? 'active' : ''}">🏆 Archiv</button>
+          <button type="button" data-tab="play" class="tab-btn ${effectiveTab === 'play' ? 'active' : ''}">Aktuelle Runde</button>
+          <button type="button" data-tab="archive" class="tab-btn ${effectiveTab === 'archive' ? 'active' : ''}">🏆 Archiv</button>
         </div>
       `;
 
-      if (state.activeTab === 'archive') {
+      if (effectiveTab === 'archive') {
         return `${headerHtml}<main class="main-content">${tabsHtml}${renderArchiveContent(false)}</main>`;
       }
 
-      if (state.pointsMode && state.activeTab === 'scores') {
+      if (state.pointsMode && effectiveTab === 'scores') {
         return `${headerHtml}<main class="main-content">${tabsHtml}${renderScoresTab()}</main>`;
       }
 
@@ -2907,6 +3079,25 @@
       const phaseCardHtml = state.pointsMode
         ? renderPointsPhaseCard(phase)
         : renderSimplePhaseCard(phase);
+
+      if (state.pointsMode) {
+        return `
+          ${headerHtml}
+          <main class="main-content">
+            ${tabsHtml}
+            <div class="game-grid">
+              <div class="game-main-col">
+                ${turnCardHtml}
+                ${stepperHtml}
+                ${phaseCardHtml}
+              </div>
+              <aside class="desktop-side-panel">
+                ${renderScoresTab()}
+              </aside>
+            </div>
+          </main>
+        `;
+      }
 
       return `
         ${headerHtml}
@@ -3154,6 +3345,7 @@
       `;
 
       return `
+        <div class="archive-grid">
         ${leaderboardHtml}
         <section class="card stack">
           <span class="section-label" style="margin-bottom: 0;">Gespeicherte Spiele (${archive.length})</span>
@@ -3184,6 +3376,7 @@
           }
           ${showBackBtn ? `<button type="button" id="btn-back-setup-bottom" class="btn-secondary">← Zurück zum Start</button>` : ''}
         </section>
+        </div>
       `;
     }
 
@@ -3928,6 +4121,21 @@
         if (btnSubmit) btnSubmit.onclick = submitPhasePoints;
       }
     }
+
+    let lastWasWide = window.innerWidth >= 1024;
+    window.addEventListener('resize', () => {
+      const isWide = window.innerWidth >= 1024;
+      if (isWide !== lastWasWide) {
+        lastWasWide = isWide;
+        if (state.screen === 'game' && state.pointsMode) {
+          if (isWide && state.activeTab === 'scores') {
+            state.activeTab = 'play';
+            saveState();
+          }
+          render();
+        }
+      }
+    });
 
     window.onload = () => {
       migrateLegacyData();
