@@ -2805,8 +2805,8 @@
               </div>
             </div>
             <div class="header-actions">
-              <button type="button" id="btn-rules" class="icon-btn" title="Spielanleitung & Regeln">
-                📖
+              <button type="button" id="btn-new-game-header" class="icon-btn" title="Neues Spiel starten">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
               </button>
               <button type="button" id="btn-wakelock" class="icon-btn ${wakeLockEnabled ? 'active-toggle' : ''}" title="Bildschirm wach halten">
                 ${wakeLockEnabled ? '💡' : '🔦'}
@@ -3486,6 +3486,10 @@
             </div>
           ` : ''}
 
+          <button type="button" id="modal-open-rules" class="btn-secondary">
+            📖 Spielanleitung & Regeln
+          </button>
+
           <button type="button" id="modal-new-game-ask" class="btn-danger-soft">
             Neues Spiel starten
           </button>
@@ -3578,10 +3582,12 @@
         };
       }
 
+      document.getElementById('modal-open-rules').onclick = openRulesModal;
       document.getElementById('modal-new-game-ask').onclick = openConfirmNewGameModal;
     }
 
     function openConfirmNewGameModal() {
+      const overlay = document.getElementById('modal-overlay');
       const box = document.getElementById('modal-box');
       box.innerHTML = `
         <div style="text-align: center; padding: 8px 4px;">
@@ -3596,6 +3602,7 @@
           </div>
         </div>
       `;
+      overlay.classList.add('open');
       document.getElementById('confirm-cancel').onclick = closeModal;
       document.getElementById('confirm-yes').onclick = () => {
         state.screen = 'setup';
@@ -3822,6 +3829,9 @@
         if (back1) back1.onclick = goBack;
         if (back2) back2.onclick = goBack;
       } else {
+        const btnNewGameHeader = document.getElementById('btn-new-game-header');
+        if (btnNewGameHeader) btnNewGameHeader.onclick = openConfirmNewGameModal;
+
         const btnUndo = document.getElementById('btn-undo');
         if (btnUndo) btnUndo.onclick = undoLastRound;
 
