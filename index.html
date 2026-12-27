@@ -1637,7 +1637,7 @@
     }
 
     /* ==========================================================================
-       RESPONSIVE LAYOUT (SAFE AREA, IPAD PORTRAIT/LANDSCAPE & DESKTOP)
+       RESPONSIVE & NO-SCROLL LAYOUT (IPAD PORTRAIT/LANDSCAPE & CHROME DESKTOP)
        ========================================================================== */
     html, body, .app-shell {
       min-height: 100vh;
@@ -1650,10 +1650,12 @@
 
     .top-header {
       padding-top: calc(16px + env(safe-area-inset-top));
+      flex-shrink: 0;
     }
 
     .setup-hero {
       padding-top: calc(18px + env(safe-area-inset-top));
+      flex-shrink: 0;
     }
 
     .game-main-col {
@@ -1672,6 +1674,40 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .archive-scroll-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: var(--bg-tabs);
+      padding: 3px;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+
+    .side-subtab-btn {
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-subtab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
     }
 
     button:focus-visible,
@@ -1706,24 +1742,29 @@
       }
     }
 
-    /* iPad Portrait (768px+) */
-    @media (min-width: 768px) {
+    /* ==========================================================================
+       VIEWPORT-LOCKED NO-SCROLL MODE: iPad Portrait (768px+) & Chrome Desktop
+       ========================================================================== */
+    @media (min-width: 768px) and (min-height: 600px) {
+      html, body {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
       .app-shell {
-        max-width: 720px;
+        max-width: 740px;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        padding-bottom: env(safe-area-inset-bottom);
       }
 
       .top-header {
-        padding: calc(18px + env(safe-area-inset-top)) 24px 22px;
-      }
-
-      .main-content,
-      .setup-body {
-        padding-left: 24px;
-        padding-right: 24px;
-      }
-
-      .setup-body .card {
-        padding: 24px;
+        padding: calc(14px + env(safe-area-inset-top)) 24px 16px;
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
       }
 
       .icon-btn {
@@ -1737,54 +1778,247 @@
         padding: 24px;
       }
 
+      /* Compact Setup Screen so it fits without scroll */
+      .setup-hero {
+        padding: calc(12px + env(safe-area-inset-top)) 20px 30px;
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+      }
+
+      .setup-top-tools {
+        margin-bottom: 4px;
+      }
+
+      .setup-hero .brand-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        font-size: 24px;
+        margin-bottom: 6px;
+      }
+
+      .setup-hero h1 {
+        font-size: 25px;
+      }
+
+      .setup-hero p {
+        margin-top: 3px;
+        font-size: 13px;
+      }
+
+      .suit-row {
+        margin-top: 6px;
+        font-size: 14px;
+      }
+
+      .setup-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 24px 16px;
+        margin-top: -18px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .setup-body .card {
+        padding: 18px 22px;
+        gap: 12px;
+        margin: auto 0;
+      }
+
+      .profile-chips-wrap {
+        max-height: 76px;
+        overflow-y: auto;
+      }
+
+      /* Main Content locked to remaining viewport height */
+      .main-content {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding: 14px 24px 16px;
+        gap: 12px;
+      }
+
+      .tabs {
+        flex-shrink: 0;
+      }
+
+      .card {
+        padding: 15px 18px;
+      }
+
+      .turn-header {
+        margin-bottom: 10px;
+      }
+
+      .turn-name {
+        font-size: 22px;
+      }
+
+      .hint-text {
+        margin-top: 7px;
+      }
+
+      .phase-top {
+        margin-bottom: 12px;
+      }
+
+      .phase-title {
+        font-size: 19px;
+      }
+
+      .counter-list {
+        gap: 7px;
+        margin-bottom: 12px;
+      }
+
+      .counter-row {
+        padding: 8px 12px;
+      }
+
+      .king-grid {
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .unter-btn {
+        padding: 9px 12px;
+      }
+
       .awards-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+
+      /* Portrait Scores & Archive internal micro-scrolling */
+      .scores-mobile-wrap {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+      }
+
+      .scores-mobile-wrap > .card {
+        flex-shrink: 0;
+      }
+
+      .scores-mobile-wrap > .card.history-card-flex {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .scores-mobile-wrap .history-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 4px;
+      }
+
+      .archive-grid {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        gap: 12px;
+      }
+
+      .archive-grid > .card {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        gap: 10px;
+      }
+
+      .archive-scroll-list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 4px;
+      }
     }
 
-    /* iPad Landscape & Desktop (1024px+) */
-    @media (min-width: 1024px) {
+    /* ==========================================================================
+       IPAD LANDSCAPE & CHROME DESKTOP (1024px+): 2-COLUMN NO-SCROLL WORKSPACE
+       ========================================================================== */
+    @media (min-width: 1024px) and (min-height: 600px) {
       .app-shell {
-        max-width: 1080px;
+        max-width: 1120px;
       }
 
       .top-header {
-        padding: calc(20px + env(safe-area-inset-top)) 28px 24px;
+        padding: calc(12px + env(safe-area-inset-top)) 26px 14px;
       }
 
       .main-content {
-        padding: 20px 28px;
+        padding: 12px 26px 14px;
+        gap: 10px;
       }
 
       .setup-body {
         max-width: 760px;
+        width: 100%;
         margin-left: auto;
         margin-right: auto;
       }
 
       .game-grid {
+        flex: 1;
+        min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-        gap: 20px;
-        align-items: start;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+        overflow: hidden;
+      }
+
+      .game-main-col {
+        min-height: 0;
+        gap: 10px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
       }
 
       .desktop-side-panel {
-        position: sticky;
-        top: 16px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 10px;
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      .desktop-side-panel > .card {
+        flex-shrink: 0;
+      }
+
+      .desktop-side-panel > .card.side-panel-fill {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: hidden;
+      }
+
+      .side-panel-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 4px;
       }
 
       .desktop-side-panel .awards-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .desktop-side-panel .history-list {
-        max-height: 420px;
-        overflow-y: auto;
-        padding-right: 4px;
       }
 
       .tab-scores-mobile-only {
@@ -1798,8 +2032,88 @@
       .archive-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-        gap: 20px;
-        align-items: start;
+        gap: 16px;
+        align-items: stretch;
+      }
+    }
+
+    /* Compact vertical density for shorter landscape viewports (iPad Landscape 768px / 13" Chrome) */
+    @media (min-width: 1024px) and (max-height: 820px) {
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 19px;
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+
+      .card {
+        padding: 12px 15px;
+      }
+
+      .stack {
+        gap: 10px;
+      }
+
+      .turn-header {
+        margin-bottom: 8px;
+      }
+
+      .turn-name {
+        font-size: 19px;
+      }
+
+      .pot-badge {
+        padding: 5px 10px;
+      }
+
+      .pot-badge-val {
+        font-size: 14px;
+      }
+
+      .player-chip {
+        padding: 8px 6px 6px;
+      }
+
+      .phase-step {
+        padding: 5px 4px;
+      }
+
+      .phase-top {
+        margin-bottom: 10px;
+      }
+
+      .phase-title {
+        font-size: 18px;
+      }
+
+      .phase-desc {
+        font-size: 12px;
+      }
+
+      .counter-list {
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+
+      .counter-row {
+        padding: 6px 10px;
+      }
+
+      .unter-btn {
+        padding: 7px 10px;
+      }
+
+      .score-row {
+        padding: 8px 11px;
+      }
+
+      .btn-emerald,
+      .btn-primary,
+      .btn-secondary {
+        padding: 11px 14px;
       }
     }
   </style>
@@ -1867,6 +2181,7 @@
         phaseIndex: 0,         // 0..4
         roundNumber: 1,        // Durchgang Nr. X
         activeTab: 'play',     // 'play' | 'scores' | 'archive'
+        sidePanelTab: 'awards', // 'awards' | 'history' (for wide no-scroll side panel)
         history: [],           // Verlauf für Undo, Statistik & Protokoll
 
         // Temporäre Eingabe für aktuelle Phase
@@ -3092,7 +3407,7 @@
                 ${phaseCardHtml}
               </div>
               <aside class="desktop-side-panel">
-                ${renderScoresTab()}
+                ${renderDesktopSidePanel()}
               </aside>
             </div>
           </main>
@@ -3240,6 +3555,82 @@
     // ==========================================================================
     // RENDER: PUNKTE, VERLAUF & ARCHIV
     // ==========================================================================
+    function renderDesktopSidePanel() {
+      const ranked = state.players
+        .map((p, idx) => ({ ...p, idx }))
+        .sort((a, b) => b.score - a.score);
+
+      const awards = computeEveningAwards();
+      const historyItems = [...state.history].reverse();
+      const activeSubTab = (state.sidePanelTab === 'awards' && awards.length > 0) ? 'awards' : 'history';
+
+      return `
+        <section class="card stack">
+          <div class="row-between">
+            <span class="section-label" style="margin-bottom: 0;">Aktueller Stand</span>
+            <span class="text-xs text-muted">Antippen für Statistik</span>
+          </div>
+          <div class="stack-sm">
+            ${ranked.map((p, rankIdx) => `
+              <button type="button" data-player-stats="${p.idx}" class="score-row ${rankIdx === 0 && p.score > 0 ? 'leader' : ''}">
+                <div class="fw-bold">${rankIdx + 1}. ${escapeHtml(p.name)}</div>
+                <div class="score-row-right">
+                  <span class="fw-extra ${scoreClass(p.score)}">${formatSigned(p.score)} Pkt.</span>
+                  <span class="stat-hint-icon">📊</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid-2">
+            <button type="button" id="btn-share-current" class="btn-secondary">📤 Teilen</button>
+            <button type="button" id="btn-archive-current" class="btn-emerald">🏆 Abschließen</button>
+          </div>
+        </section>
+
+        <section class="card side-panel-fill">
+          <div class="side-subtabs">
+            <button type="button" data-side-tab="history" class="side-subtab-btn ${activeSubTab === 'history' ? 'active' : ''}">📜 Verlauf (${historyItems.length})</button>
+            <button type="button" data-side-tab="awards" class="side-subtab-btn ${activeSubTab === 'awards' ? 'active' : ''}" ${awards.length === 0 ? 'disabled' : ''}>🏅 Tisch-Awards (${awards.length})</button>
+          </div>
+          <div class="side-panel-scroll">
+            ${activeSubTab === 'awards'
+              ? `<div class="awards-grid">
+                  ${awards.map(a => `
+                    <div class="award-card">
+                      <div class="award-top"><span>${a.emoji}</span><span>${escapeHtml(a.title)}</span></div>
+                      <div class="award-winner">${escapeHtml(a.winners)}</div>
+                      <div class="award-val">${escapeHtml(a.value)}</div>
+                    </div>
+                  `).join('')}
+                </div>`
+              : (historyItems.length === 0
+                  ? `<p class="text-sm text-muted" style="margin: 4px 0 0;">Noch keine Runden gespielt.</p>`
+                  : `<div class="history-list">
+                      ${historyItems.map(entry => {
+                        const ph = PHASES[entry.phaseIndex] || { icon: '🃏', name: 'Runde' };
+                        return `
+                          <div class="history-item">
+                            <div class="history-top">
+                              <span class="fw-bold">Durchgang ${entry.roundNumber} · ${ph.icon} ${ph.name}</span>
+                            </div>
+                            <div class="chip-wrap">
+                              ${state.players.map((p, i) => {
+                                const d = (entry.deltas && entry.deltas[i]) || 0;
+                                if (d === 0) return '';
+                                return `<button type="button" data-player-stats="${i}" class="delta-chip ${d > 0 ? 'pos' : 'neg'}">${escapeHtml(p.name)} ${formatSigned(d)}</button>`;
+                              }).join('')}
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>`
+                )
+            }
+          </div>
+        </section>
+      `;
+    }
+
     function renderScoresTab() {
       const ranked = state.players
         .map((p, idx) => ({ ...p, idx }))
@@ -3249,6 +3640,7 @@
       const historyItems = [...state.history].reverse();
 
       return `
+        <div class="scores-mobile-wrap">
         <section class="card stack">
           <div class="row-between">
             <span class="section-label" style="margin-bottom: 0;">Aktueller Stand</span>
@@ -3286,7 +3678,7 @@
           </section>
         ` : ''}
 
-        <section class="card stack-sm">
+        <section class="card stack-sm history-card-flex">
           <span class="section-label" style="margin-bottom: 0;">Rundenverlauf (${historyItems.length})</span>
           ${historyItems.length === 0
             ? `<p class="text-sm text-muted" style="margin: 0;">Noch keine Runden gespielt.</p>`
@@ -3311,6 +3703,7 @@
               </div>`
           }
         </section>
+        </div>
       `;
     }
 
@@ -3326,7 +3719,7 @@
           </div>
           ${leaderboard.length === 0
             ? `<p class="text-sm text-muted" style="margin: 0;">Schließe ein Spiel ab, um die Ewige Bestenliste zu starten.</p>`
-            : `<div class="stack-sm">
+            : `<div class="archive-scroll-list">
                 ${leaderboard.map((entry, idx) => `
                   <div class="leaderboard-row ${idx === 0 && entry.totalScore > 0 ? 'top1' : ''}">
                     <div class="leaderboard-left">
@@ -3351,7 +3744,7 @@
           <span class="section-label" style="margin-bottom: 0;">Gespeicherte Spiele (${archive.length})</span>
           ${archive.length === 0
             ? `<p class="text-sm text-muted" style="margin: 0;">Noch keine abgeschlossenen Spiele im Archiv.</p>`
-            : `<div class="stack-sm">
+            : `<div class="archive-scroll-list">
                 ${archive.map(g => {
                   const ranked = [...g.players].sort((a, b) => b.score - a.score);
                   return `
@@ -4051,6 +4444,14 @@
         document.querySelectorAll('[data-tab]').forEach(btn => {
           btn.onclick = () => {
             state.activeTab = btn.dataset.tab;
+            saveState();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-side-tab]').forEach(btn => {
+          btn.onclick = () => {
+            state.sidePanelTab = btn.dataset.sideTab;
             saveState();
             render();
           };
