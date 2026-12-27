@@ -2578,6 +2578,139 @@
     }
 
     // ==========================================================================
+    // RENDER: PUNKTE, VERLAUF & ARCHIV
+    // ==========================================================================
+    function renderScoresTab() {
+      const ranked = state.players
+        .map((p, idx) => ({ ...p, idx }))
+        .sort((a, b) => b.score - a.score);
+
+      const awards = computeEveningAwards();
+      const historyItems = [...state.history].reverse();
+
+      return `
+        <section class="card stack">
+          <div class="row-between">
+            <span class="section-label" style="margin-bottom: 0;">Aktueller Stand</span>
+            <span class="text-xs text-muted">Antippen für Statistik</span>
+          </div>
+          <div class="stack-sm">
+            ${ranked.map((p, rankIdx) => `
+              <button type="button" data-player-stats="${p.idx}" class="score-row ${rankIdx === 0 && p.score > 0 ? 'leader' : ''}">
+                <div class="fw-bold">${rankIdx + 1}. ${escapeHtml(p.name)}</div>
+                <div class="score-row-right">
+                  <span class="fw-extra ${scoreClass(p.score)}">${formatSigned(p.score)} Pkt.</span>
+                  <span class="stat-hint-icon">📊</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="grid-2">
+            <button type="button" id="btn-share-current" class="btn-secondary">📤 Teilen</button>
+            <button type="button" id="btn-archive-current" class="btn-emerald">🏆 Abschließen</button>
+          </div>
+        </section>
+
+        ${awards.length > 0 ? `
+          <section class="card stack-sm">
+            <span class="section-label" style="margin-bottom: 0;">Abend-Awards</span>
+            <div class="awards-grid">
+              ${awards.map(a => `
+                <div class="award-card">
+                  <div class="award-top"><span>${a.emoji}</span><span>${escapeHtml(a.title)}</span></div>
+                  <div class="award-winner">${escapeHtml(a.winners)}</div>
+                  <div class="award-val">${escapeHtml(a.value)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        ` : ''}
+
+        <section class="card stack-sm">
+          <span class="section-label" style="margin-bottom: 0;">Rundenverlauf (${historyItems.length})</span>
+          ${historyItems.length === 0
+            ? `<p class="text-sm text-muted" style="margin: 0;">Noch keine Runden gespielt.</p>`
+            : `<div class="history-list">
+                ${historyItems.map(entry => {
+                  const ph = PHASES[entry.phaseIndex] || { icon: '🃏', name: 'Runde' };
+                  return `
+                    <div class="history-item">
+                      <div class="history-top">
+                        <span class="fw-bold">Durchgang ${entry.roundNumber} · ${ph.icon} ${ph.name}</span>
+                      </div>
+                      <div class="chip-wrap">
+                        ${state.players.map((p, i) => {
+                          const d = (entry.deltas && entry.deltas[i]) || 0;
+                          if (d === 0) return '';
+                          return `<button type="button" data-player-stats="${i}" class="delta-chip ${d > 0 ? 'pos' : 'neg'}">${escapeHtml(p.name)} ${formatSigned(d)}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
+          }
+        </section>
+      `;
+    }
+
+    function renderArchiveContent(showBackBtn = false) {
+      return `
+        <section class="card stack">
+          <span class="section-label" style="margin-bottom: 0;">Gespeicherte Spiele (${archive.length})</span>
+          ${archive.length === 0
+            ? `<p class="text-sm text-muted" style="margin: 0;">Noch keine abgeschlossenen Spiele im Archiv.</p>`
+            : `<div class="stack-sm">
+                ${archive.map(g => {
+                  const ranked = [...g.players].sort((a, b) => b.score - a.score);
+                  return `
+                    <div class="archive-card">
+                      <div class="row-between">
+                        <span class="fw-extra text-sm">📅 ${escapeHtml(g.date)}</span>
+                        <span class="text-xs text-muted">${g.rounds} Runden</span>
+                      </div>
+                      <div class="chip-wrap">
+                        ${ranked.map((p, idx) => `
+                          <span class="delta-chip ${p.score >= 0 ? 'pos' : 'neg'}">${idx + 1}. ${escapeHtml(p.name)}: ${formatSigned(p.score)}</span>
+                        `).join('')}
+                      </div>
+                      <div class="archive-actions">
+                        <button type="button" data-share-archive="${g.id}" class="btn-mini-action">📤 Teilen</button>
+                        <button type="button" data-delete-archive="${g.id}" class="btn-mini-action danger">🗑️ Löschen</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>`
+          }
+          ${showBackBtn ? `<button type="button" id="btn-back-setup-bottom" class="btn-secondary">← Zurück zum Start</button>` : ''}
+        </section>
+      `;
+    }
+
+    function renderArchiveScreen() {
+      return `
+        <header class="top-header">
+          <div class="header-row">
+            <div class="brand">
+              <div class="brand-icon">🏆</div>
+              <div>
+                <h1 class="brand-title">Archiv</h1>
+                <div class="brand-sub">Ewige Bestenliste</div>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-back-setup" class="icon-btn" title="Zurück">✕</button>
+            </div>
+          </div>
+        </header>
+        <main class="main-content">
+          ${renderArchiveContent(true)}
+        </main>
+      `;
+    }
+
+    // ==========================================================================
     // MODALS (REGELWERK, EINSTELLUNGEN, ARCHIVIEREN & NEUES SPIEL)
     // ==========================================================================
     function openRulesModal() {
