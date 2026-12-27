@@ -1186,7 +1186,7 @@
       color: var(--text-main);
     }
 
-    /* Abend-Awards */
+    /* Tisch-Awards */
     .awards-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2584,7 +2584,7 @@
       });
 
       if (awardsList && awardsList.length > 0) {
-        lines.push('', '🏅 Abend-Awards:');
+        lines.push('', '🏅 Tisch-Awards:');
         awardsList.forEach(a => {
           lines.push(`${a.emoji} ${a.title}: ${a.winners} (${a.value})`);
         });
@@ -2744,7 +2744,7 @@
 
             <!-- Spielernamen -->
             <div>
-              <span class="section-label">Spielernamen</span>
+              <span class="section-label">Spielernamen (im Uhrzeigersinn)</span>
               <div class="grid-2">
                 ${nameInputsHtml}
               </div>
@@ -3076,7 +3076,7 @@
 
         ${awards.length > 0 ? `
           <section class="card stack-sm">
-            <span class="section-label" style="margin-bottom: 0;">Abend-Awards</span>
+            <span class="section-label" style="margin-bottom: 0;">Tisch-Awards</span>
             <div class="awards-grid">
               ${awards.map(a => `
                 <div class="award-card">
