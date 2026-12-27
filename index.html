@@ -785,10 +785,17 @@
       border: 1px solid var(--border);
     }
 
+    .counter-row > div:first-child {
+      min-width: 0;
+    }
+
     .counter-name {
       font-size: 15px;
       font-weight: 700;
       color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .counter-pts {
@@ -900,10 +907,29 @@
       border-color: var(--green-border);
     }
 
+    .unter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .unter-reset-row {
+      text-align: right;
+      margin-top: -8px;
+      margin-bottom: 12px;
+    }
+
     .unter-left {
       display: flex;
       align-items: center;
       gap: 11px;
+      min-width: 0;
+    }
+
+    .unter-info {
+      text-align: left;
+      min-width: 0;
     }
 
     .rank-badge {
@@ -1988,6 +2014,36 @@
         overscroll-behavior: contain;
       }
 
+      .counter-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .counter-row {
+        min-width: 0;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .counter-controls {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .unter-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .unter-btn {
+        min-width: 0;
+        padding: 10px 11px;
+      }
+
       .desktop-side-panel {
         display: flex;
         flex-direction: column;
@@ -2093,17 +2149,26 @@
         font-size: 12px;
       }
 
+      .hint-text {
+        margin-top: 5px;
+      }
+
       .counter-list {
-        gap: 6px;
+        gap: 8px;
         margin-bottom: 10px;
       }
 
       .counter-row {
-        padding: 6px 10px;
+        padding: 8px 10px;
+      }
+
+      .unter-list {
+        gap: 8px;
+        margin-bottom: 10px;
       }
 
       .unter-btn {
-        padding: 7px 10px;
+        padding: 8px 10px;
       }
 
       .score-row {
@@ -3506,7 +3571,7 @@
           ? `<span class="status-pill ok">Alle platziert ✓</span>`
           : `<span class="status-pill pending">Tippe ${state.unterOrder.length + 1}. Platz</span>`;
 
-        bodyHtml = `<div class="stack-sm" style="margin-bottom: 16px;">` + state.players.map((p, idx) => {
+        bodyHtml = `<div class="unter-list">` + state.players.map((p, idx) => {
           const rankIdx = state.unterOrder.indexOf(idx);
           const isPlaced = rankIdx !== -1;
           const reward = isPlaced ? payouts[rankIdx] : null;
@@ -3514,19 +3579,19 @@
             <button type="button" data-toggle-unter="${idx}" class="unter-btn ${isPlaced ? 'placed' : ''}">
               <div class="unter-left">
                 <div class="rank-badge">${isPlaced ? `${rankIdx + 1}.` : '?'}</div>
-                <div style="text-align: left;">
+                <div class="unter-info">
                   <div class="counter-name">${escapeHtml(p.name)}</div>
                   <div class="text-xs text-muted">${isPlaced ? `${rankIdx + 1}. Platz` : 'Noch nicht platziert'}</div>
                 </div>
               </div>
-              ${isPlaced ? `<span class="fw-extra text-green">+${reward} Pkt.</span>` : ''}
+              ${isPlaced ? `<span class="fw-extra text-green" style="flex-shrink: 0;">+${reward} Pkt.</span>` : ''}
             </button>
           `;
-        }).join('') + (state.unterOrder.length > 0 ? `
-          <div style="text-align: right;">
+        }).join('') + `</div>` + (state.unterOrder.length > 0 ? `
+          <div class="unter-reset-row">
             <button type="button" id="btn-reset-unter" class="link-btn">Auswahl zurücksetzen</button>
           </div>
-        ` : '') + `</div>`;
+        ` : '');
       }
 
       return `
