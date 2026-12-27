@@ -1495,6 +1495,134 @@
       margin-top: 8px;
     }
 
+
+    /* Spieler-Schnellauswahl & Ewige Bestenliste */
+    .profile-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .profile-chip {
+      padding: 6px 11px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+
+    .profile-chip:active {
+      transform: scale(0.95);
+    }
+
+    .profile-chip.selected {
+      background: var(--bg-emerald);
+      border-color: var(--bg-emerald);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 66, 50, 0.22);
+    }
+
+    .leaderboard-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .leaderboard-row.top1 {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+    }
+
+    .leaderboard-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .leaderboard-rank {
+      font-size: 16px;
+      font-weight: 800;
+      min-width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .leaderboard-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .select-input:focus {
+      border-color: var(--bg-emerald-light);
+    }
+
+    .profile-manage-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-icon-sm {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-sm.save {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-pos);
+    }
+
+    .btn-icon-sm.danger {
+      background: var(--heart-soft);
+      border-color: var(--heart-border);
+      color: var(--heart);
+    }
+
+    .btn-pill-sm {
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
     @media (max-width: 380px) {
       .king-grid { grid-template-columns: 1fr; }
       .awards-grid { grid-template-columns: 1fr; }
@@ -1524,6 +1652,7 @@
 
     const STORAGE_KEY = 'herzln_app_state_v1';
     const ARCHIVE_KEY = 'herzln_archive_v1';
+    const PROFILES_KEY = 'herzln_profiles_v1';
     const THEME_KEY = 'herzln_theme_v1';
 
     const PHASES = [
@@ -1551,6 +1680,7 @@
         screen: 'setup', // 'setup' | 'game' | 'archive'
         playerCount: 4,
         setupNames: ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4'],
+        setupProfileIds: [null, null, null, null],
         pointsMode: true,
         pointValues: { ...DEFAULT_POINT_VALUES },
         payouts: {
@@ -1575,6 +1705,7 @@
 
     let state = loadState();
     let archive = loadArchive();
+    let profiles = loadProfiles();
     let theme = loadTheme();
     let wakeLockEnabled = false;
     let wakeLockSentinel = null;
@@ -1746,6 +1877,289 @@
     }
 
     // ==========================================================================
+    // SPIELER-PROFILE (FESTE IDs, SCHNELLAUSWAHL, MERGE & BESTENLISTE)
+    // ==========================================================================
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILES_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveProfiles() {
+      try {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+      } catch (e) {}
+    }
+
+    function normalizePlayerName(name) {
+      return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    }
+
+    function isGenericPlayerName(name) {
+      return /^spieler\s+\d+$/i.test(String(name || '').trim());
+    }
+
+    function generateProfileId() {
+      return 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function getProfileById(id) {
+      if (!id) return null;
+      return profiles.find(p => p.id === id) || null;
+    }
+
+    function ensureProfileByName(rawName, allowGeneric = false) {
+      const cleanName = String(rawName || '').trim().replace(/\s+/g, ' ');
+      if (!cleanName) return null;
+      const norm = normalizePlayerName(cleanName);
+      let existing = profiles.find(p => normalizePlayerName(p.name) === norm);
+      if (existing) return existing;
+      if (!allowGeneric && isGenericPlayerName(cleanName)) {
+        return { id: 'guest_' + norm.replace(/\s+/g, '_'), name: cleanName, isGuest: true };
+      }
+      const created = { id: generateProfileId(), name: cleanName };
+      profiles.push(created);
+      saveProfiles();
+      return created;
+    }
+
+    function migrateLegacyData() {
+      if (!Array.isArray(state.setupProfileIds) || state.setupProfileIds.length < 4) {
+        state.setupProfileIds = [null, null, null, null];
+      }
+      let archiveChanged = false;
+      archive.forEach(game => {
+        if (!Array.isArray(game.players)) return;
+        game.players.forEach(p => {
+          if (!p.id) {
+            const prof = ensureProfileByName(p.name, true);
+            if (prof) {
+              p.id = prof.id;
+              archiveChanged = true;
+            }
+          } else {
+            // Sicherstellen, dass Profil existiert, falls nicht Gast
+            if (!String(p.id).startsWith('guest_') && !getProfileById(p.id)) {
+              profiles.push({ id: p.id, name: p.name });
+              saveProfiles();
+            }
+          }
+        });
+      });
+      if (archiveChanged) saveArchive();
+
+      let stateChanged = false;
+      if (Array.isArray(state.players)) {
+        state.players.forEach(p => {
+          if (!p.id && p.name) {
+            const prof = ensureProfileByName(p.name, false);
+            if (prof) {
+              p.id = prof.id;
+              stateChanged = true;
+            }
+          }
+        });
+      }
+      if (stateChanged) saveState();
+    }
+
+    function toggleProfileInSetup(profileId) {
+      const prof = getProfileById(profileId);
+      if (!prof) return;
+      const count = state.playerCount;
+      if (!Array.isArray(state.setupProfileIds)) state.setupProfileIds = [null, null, null, null];
+
+      // Schon ausgewählt? Dann aus dem Slot entfernen
+      const existingIdx = state.setupProfileIds.slice(0, count).indexOf(profileId);
+      if (existingIdx !== -1) {
+        state.setupProfileIds[existingIdx] = null;
+        state.setupNames[existingIdx] = `Spieler ${existingIdx + 1}`;
+        saveState();
+        render();
+        return;
+      }
+
+      // Freien Slot suchen (zuerst ohne Profil-ID & generischer/leerer Name, sonst erster ohne Profil-ID)
+      let targetIdx = -1;
+      for (let i = 0; i < count; i++) {
+        const curName = (state.setupNames[i] || '').trim();
+        if (!state.setupProfileIds[i] && (!curName || isGenericPlayerName(curName))) {
+          targetIdx = i;
+          break;
+        }
+      }
+      if (targetIdx === -1) {
+        for (let i = 0; i < count; i++) {
+          if (!state.setupProfileIds[i]) {
+            targetIdx = i;
+            break;
+          }
+        }
+      }
+
+      if (targetIdx === -1) {
+        showToast('Alle Plätze belegt – tippe einen gewählten Namen zum Abwählen an.');
+        return;
+      }
+
+      state.setupProfileIds[targetIdx] = prof.id;
+      state.setupNames[targetIdx] = prof.name;
+      saveState();
+      render();
+    }
+
+    function computeLeaderboard() {
+      const map = new Map();
+
+      archive.forEach(game => {
+        if (!Array.isArray(game.players) || game.players.length === 0) return;
+        const maxScore = Math.max(...game.players.map(p => p.score));
+
+        game.players.forEach(p => {
+          const key = p.id || ('legacy_' + normalizePlayerName(p.name));
+          const prof = p.id ? getProfileById(p.id) : null;
+          if (!map.has(key)) {
+            map.set(key, {
+              id: p.id || key,
+              name: prof ? prof.name : p.name,
+              games: 0,
+              wins: 0,
+              totalScore: 0
+            });
+          }
+          const rec = map.get(key);
+          if (prof) rec.name = prof.name;
+          rec.games += 1;
+          rec.totalScore += Number(p.score) || 0;
+          if (p.score === maxScore) rec.wins += 1;
+        });
+      });
+
+      return Array.from(map.values())
+        .map(r => ({
+          ...r,
+          avgScore: r.games > 0 ? Math.round((r.totalScore / r.games) * 10) / 10 : 0
+        }))
+        .sort((a, b) => {
+          if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+          if (b.wins !== a.wins) return b.wins - a.wins;
+          return b.games - a.games;
+        });
+    }
+
+    function renameProfile(profileId, newRawName) {
+      const cleanName = String(newRawName || '').trim().replace(/\s+/g, ' ');
+      if (!cleanName) {
+        showToast('Name darf nicht leer sein.');
+        return false;
+      }
+      const prof = getProfileById(profileId);
+      if (!prof) return false;
+
+      const norm = normalizePlayerName(cleanName);
+      const conflict = profiles.find(p => p.id !== profileId && normalizePlayerName(p.name) === norm);
+      if (conflict) {
+        showToast(`„${conflict.name}“ existiert bereits. Nutze „Zusammenführen“.`);
+        return false;
+      }
+
+      prof.name = cleanName;
+      saveProfiles();
+
+      // Im Archiv, laufendem Spiel & Setup synchronisieren
+      archive.forEach(game => {
+        (game.players || []).forEach(p => {
+          if (p.id === profileId) p.name = cleanName;
+        });
+      });
+      saveArchive();
+
+      (state.players || []).forEach(p => {
+        if (p.id === profileId) p.name = cleanName;
+      });
+      if (Array.isArray(state.setupProfileIds)) {
+        state.setupProfileIds.forEach((id, idx) => {
+          if (id === profileId) state.setupNames[idx] = cleanName;
+        });
+      }
+      saveState();
+      showToast(`Umbenannt in „${cleanName}“ ✓`);
+      return true;
+    }
+
+    function mergeProfiles(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) {
+        showToast('Bitte zwei unterschiedliche Spieler wählen.');
+        return false;
+      }
+      const fromProf = getProfileById(fromId);
+      const toProf = getProfileById(toId);
+      if (!fromProf || !toProf) return false;
+
+      // Prüfen, ob beide jemals im selben archivierten Spiel waren
+      const sameGame = archive.some(game => {
+        const ids = (game.players || []).map(p => p.id);
+        return ids.includes(fromId) && ids.includes(toId);
+      });
+      if (sameGame) {
+        showToast('Zusammenführen nicht möglich: Beide haben im selben Spiel gespielt.');
+        return false;
+      }
+
+      archive.forEach(game => {
+        (game.players || []).forEach(p => {
+          if (p.id === fromId) {
+            p.id = toId;
+            p.name = toProf.name;
+          }
+        });
+      });
+      saveArchive();
+
+      (state.players || []).forEach(p => {
+        if (p.id === fromId) {
+          p.id = toId;
+          p.name = toProf.name;
+        }
+      });
+      if (Array.isArray(state.setupProfileIds)) {
+        state.setupProfileIds.forEach((id, idx) => {
+          if (id === fromId) {
+            state.setupProfileIds[idx] = toId;
+            state.setupNames[idx] = toProf.name;
+          }
+        });
+      }
+      saveState();
+
+      profiles = profiles.filter(p => p.id !== fromId);
+      saveProfiles();
+      showToast(`„${fromProf.name}“ wurde mit „${toProf.name}“ zusammengeführt ✓`);
+      return true;
+    }
+
+    function deleteProfile(profileId) {
+      const inArchive = archive.some(g => (g.players || []).some(p => p.id === profileId));
+      if (inArchive) {
+        showToast('Spieler hat noch Archiv-Spiele – nutze „Zusammenführen“ oder lösche erst die Spiele.');
+        return false;
+      }
+      profiles = profiles.filter(p => p.id !== profileId);
+      if (Array.isArray(state.setupProfileIds)) {
+        state.setupProfileIds = state.setupProfileIds.map(id => id === profileId ? null : id);
+      }
+      saveProfiles();
+      saveState();
+      showToast('Spieler-Profil entfernt.');
+      return true;
+    }
+
+    // ==========================================================================
     // HILFSFUNKTIONEN
     // ==========================================================================
     function getPointValues() {
@@ -1830,12 +2244,36 @@
     // ==========================================================================
     function startGame() {
       const count = state.playerCount;
+      if (!Array.isArray(state.setupProfileIds)) state.setupProfileIds = [null, null, null, null];
 
       state.players = [];
+      const usedIds = new Set();
+
       for (let i = 0; i < count; i++) {
         const rawName = (state.setupNames[i] || '').trim();
+        const finalName = rawName || `Spieler ${i + 1}`;
+        let prof = getProfileById(state.setupProfileIds[i]);
+
+        if (!prof || normalizePlayerName(prof.name) !== normalizePlayerName(finalName)) {
+          prof = ensureProfileByName(finalName, false);
+        }
+
+        // Falls derselbe Spieler versehentlich zweimal im selben Spiel steht
+        let assignedId = prof ? prof.id : ('guest_' + i);
+        let assignedName = prof ? prof.name : finalName;
+        if (usedIds.has(assignedId)) {
+          assignedId = 'dup_' + i + '_' + assignedId;
+        }
+        usedIds.add(assignedId);
+
+        if (prof && !prof.isGuest && !assignedId.startsWith('dup_')) {
+          state.setupProfileIds[i] = prof.id;
+          state.setupNames[i] = prof.name;
+        }
+
         state.players.push({
-          name: rawName || `Spieler ${i + 1}`,
+          id: assignedId,
+          name: assignedName,
           score: 0
         });
       }
@@ -2198,7 +2636,14 @@
         id: Date.now(),
         date: dateStr,
         rounds: pointsRounds || state.history.length,
-        players: state.players.map(p => ({ name: p.name, score: p.score })),
+        players: state.players.map(p => {
+          let pid = p.id;
+          if (!pid) {
+            const prof = ensureProfileByName(p.name, true);
+            pid = prof ? prof.id : null;
+          }
+          return { id: pid, name: p.name, score: p.score };
+        }),
         awards: computeEveningAwards()
       };
 
@@ -2278,6 +2723,24 @@
                 <button type="button" data-set-count="4" class="choice-btn ${count === 4 ? 'active' : ''}">4 Spieler</button>
               </div>
             </div>
+
+            ${profiles.length > 0 ? `
+              <!-- Schnellauswahl bekannter Spieler -->
+              <div>
+                <span class="section-label">Bekannte Spieler (antippen)</span>
+                <div class="profile-chips-wrap">
+                  ${profiles.map(prof => {
+                    const isSelected = (state.setupProfileIds || []).slice(0, count).includes(prof.id);
+                    return `
+                      <button type="button" data-quick-profile="${escapeHtml(prof.id)}" class="profile-chip ${isSelected ? 'selected' : ''}">
+                        <span>${isSelected ? '✓' : '+'}</span>
+                        <span>${escapeHtml(prof.name)}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
 
             <!-- Spielernamen -->
             <div>
@@ -2655,7 +3118,37 @@
     }
 
     function renderArchiveContent(showBackBtn = false) {
+      const leaderboard = computeLeaderboard();
+      const medals = ['🥇', '🥈', '🥉'];
+
+      const leaderboardHtml = `
+        <section class="card stack">
+          <div class="row-between">
+            <span class="section-label" style="margin-bottom: 0;">🏅 Ewige Bestenliste</span>
+            ${profiles.length > 0 ? `<button type="button" id="btn-manage-profiles" class="btn-pill-sm">👥 Spieler verwalten</button>` : ''}
+          </div>
+          ${leaderboard.length === 0
+            ? `<p class="text-sm text-muted" style="margin: 0;">Schließe ein Spiel ab, um die Ewige Bestenliste zu starten.</p>`
+            : `<div class="stack-sm">
+                ${leaderboard.map((entry, idx) => `
+                  <div class="leaderboard-row ${idx === 0 && entry.totalScore > 0 ? 'top1' : ''}">
+                    <div class="leaderboard-left">
+                      <span class="leaderboard-rank">${medals[idx] || `${idx + 1}.`}</span>
+                      <div style="min-width: 0;">
+                        <div class="fw-extra text-sm" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(entry.name)}</div>
+                        <div class="leaderboard-meta">${entry.games} ${entry.games === 1 ? 'Spiel' : 'Spiele'} · ${entry.wins} ${entry.wins === 1 ? 'Sieg' : 'Siege'} · Ø ${formatSigned(entry.avgScore)}</div>
+                      </div>
+                    </div>
+                    <span class="fw-extra ${scoreClass(entry.totalScore)}" style="flex-shrink: 0;">${formatSigned(entry.totalScore)} Pkt.</span>
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </section>
+      `;
+
       return `
+        ${leaderboardHtml}
         <section class="card stack">
           <span class="section-label" style="margin-bottom: 0;">Gespeicherte Spiele (${archive.length})</span>
           ${archive.length === 0
@@ -3114,6 +3607,105 @@
       };
     }
 
+    function openProfilesModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+
+      const gameCounts = {};
+      archive.forEach(g => {
+        (g.players || []).forEach(p => {
+          if (p.id) gameCounts[p.id] = (gameCounts[p.id] || 0) + 1;
+        });
+      });
+
+      box.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">👥 Spieler verwalten</h3>
+          <button type="button" id="modal-close" class="modal-close">✕</button>
+        </div>
+
+        <div class="stack">
+          ${profiles.length >= 2 ? `
+            <div class="toggle-box stack-sm">
+              <div>
+                <div class="toggle-title">Duplikate / Typos zusammenführen</div>
+                <div class="toggle-desc">Überträgt alle Spiele von Spieler A auf Spieler B (z. B. „Niko“ → „Nico“).</div>
+              </div>
+              <div class="stack-sm" style="margin-top: 4px;">
+                <div>
+                  <label class="input-label">Entfernen (Typo / doppelt)</label>
+                  <select id="merge-from" class="select-input">
+                    ${profiles.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${gameCounts[p.id] || 0} Spiele)</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="input-label">Zusammenführen in (behalten)</label>
+                  <select id="merge-to" class="select-input">
+                    ${profiles.map((p, idx) => `<option value="${escapeHtml(p.id)}" ${idx === 1 ? 'selected' : ''}>${escapeHtml(p.name)} (${gameCounts[p.id] || 0} Spiele)</option>`).join('')}
+                  </select>
+                </div>
+                <button type="button" id="btn-do-merge" class="btn-emerald" style="padding: 11px 14px; font-size: 14px;">
+                  Zusammenführen
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div>
+            <span class="section-label">Bekannte Spieler (${profiles.length})</span>
+            ${profiles.length === 0
+              ? `<p class="text-sm text-muted" style="margin: 0;">Noch keine Spieler gespeichert.</p>`
+              : `<div class="stack-sm">
+                  ${profiles.map(p => {
+                    const cnt = gameCounts[p.id] || 0;
+                    return `
+                      <div class="profile-manage-row">
+                        <input type="text" class="text-input" data-rename-input="${escapeHtml(p.id)}" value="${escapeHtml(p.name)}" maxlength="18" style="padding: 9px 11px; font-size: 14px;" />
+                        <button type="button" class="btn-icon-sm save" data-rename-save="${escapeHtml(p.id)}" title="Namen speichern">✓</button>
+                        <button type="button" class="btn-icon-sm danger" data-delete-profile="${escapeHtml(p.id)}" title="${cnt > 0 ? 'Hat noch Archiv-Spiele' : 'Profil löschen'}" ${cnt > 0 ? 'disabled' : ''}>🗑️</button>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>`
+            }
+          </div>
+        </div>
+      `;
+
+      overlay.classList.add('open');
+      document.getElementById('modal-close').onclick = closeModal;
+
+      const btnMerge = document.getElementById('btn-do-merge');
+      if (btnMerge) {
+        btnMerge.onclick = () => {
+          const fromId = document.getElementById('merge-from').value;
+          const toId = document.getElementById('merge-to').value;
+          if (mergeProfiles(fromId, toId)) {
+            openProfilesModal();
+          }
+        };
+      }
+
+      box.querySelectorAll('[data-rename-save]').forEach(btn => {
+        btn.onclick = () => {
+          const pid = btn.dataset.renameSave;
+          const input = box.querySelector(`[data-rename-input="${CSS.escape(pid)}"]`);
+          if (input && renameProfile(pid, input.value)) {
+            openProfilesModal();
+          }
+        };
+      });
+
+      box.querySelectorAll('[data-delete-profile]').forEach(btn => {
+        btn.onclick = () => {
+          const pid = btn.dataset.deleteProfile;
+          if (deleteProfile(pid)) {
+            openProfilesModal();
+          }
+        };
+      });
+    }
+
     function closeModal() {
       document.getElementById('modal-overlay').classList.remove('open');
       render();
@@ -3148,7 +3740,10 @@
       const btnWake = document.getElementById('btn-wakelock');
       if (btnWake) btnWake.onclick = toggleWakeLock;
 
-      // Archiv-Events
+      // Archiv- & Profil-Events
+      const btnManageProfiles = document.getElementById('btn-manage-profiles');
+      if (btnManageProfiles) btnManageProfiles.onclick = openProfilesModal;
+
       document.querySelectorAll('[data-share-archive]').forEach(btn => {
         btn.onclick = () => {
           const id = Number(btn.dataset.shareArchive);
@@ -3178,9 +3773,19 @@
           };
         });
 
+        document.querySelectorAll('[data-quick-profile]').forEach(btn => {
+          btn.onclick = () => toggleProfileInSetup(btn.dataset.quickProfile);
+        });
+
         document.querySelectorAll('[data-setup-name]').forEach(input => {
           input.oninput = () => {
-            state.setupNames[Number(input.dataset.setupName)] = input.value;
+            const idx = Number(input.dataset.setupName);
+            state.setupNames[idx] = input.value;
+            if (!Array.isArray(state.setupProfileIds)) state.setupProfileIds = [null, null, null, null];
+            const linked = getProfileById(state.setupProfileIds[idx]);
+            if (linked && normalizePlayerName(linked.name) !== normalizePlayerName(input.value)) {
+              state.setupProfileIds[idx] = null;
+            }
             saveState();
           };
         });
@@ -3309,6 +3914,7 @@
     }
 
     window.onload = () => {
+      migrateLegacyData();
       applyTheme();
       render();
     };
