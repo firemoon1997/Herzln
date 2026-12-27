@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4232'/%3E%3Cpath d='M32 50s-16-10.2-16-22.2C16 20.6 21.4 16 27.2 16c3.4 0 6.4 1.8 8 4.5 1.6-2.7 4.6-4.5 8-4.5 5.8 0 11.2 4.6 11.2 11.8C54.4 39.8 32 50 32 50z' fill='%23e63946' transform='translate(-3.2,0)'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#0f4232" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Herzln" />
   <link rel="manifest" href="./manifest.json" />
@@ -1781,7 +1781,7 @@
       wakeLockEnabled = !wakeLockEnabled;
       if (wakeLockEnabled) {
         await requestWakeLock();
-        if (wakeLockEnabled) showToast('Bildschirm bleibt wach 💡');
+        if (wakeLockEnabled) showToast('Bildschirm bleibt wach 👁️');
       } else {
         await releaseWakeLock();
         showToast('Bildschirm-Sperre wieder normal.');
@@ -2707,7 +2707,7 @@
               📖
             </button>
             <button type="button" id="btn-wakelock" class="icon-btn ${wakeLockEnabled ? 'active-toggle' : ''}" title="Bildschirm wach halten">
-              ${wakeLockEnabled ? '💡' : '🔦'}
+              ${wakeLockEnabled ? '👁️' : '💤'}
             </button>
             <button type="button" id="btn-theme" class="icon-btn" title="Dark Mode umschalten">
               ${theme === 'dark' ? '☀️' : '🌙'}
@@ -2815,7 +2815,7 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
               </button>
               <button type="button" id="btn-wakelock" class="icon-btn ${wakeLockEnabled ? 'active-toggle' : ''}" title="Bildschirm wach halten">
-                ${wakeLockEnabled ? '💡' : '🔦'}
+                ${wakeLockEnabled ? '👁️' : '💤'}
               </button>
               <button type="button" id="btn-theme" class="icon-btn" title="Dark Mode umschalten">
                 ${theme === 'dark' ? '☀️' : '🌙'}
@@ -3416,7 +3416,7 @@
             </div>
             <div class="toggle-row" style="padding-top: 10px; border-top: 1px solid var(--border);">
               <div>
-                <div class="toggle-title">Bildschirm wach halten 💡</div>
+                <div class="toggle-title">Bildschirm wach halten 👁️</div>
                 <div class="toggle-desc">Verhindert automatisches Sperren</div>
               </div>
               <button type="button" id="modal-toggle-wakelock" class="switch ${wakeLockEnabled ? 'on' : ''}">
