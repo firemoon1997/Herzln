@@ -1,0 +1,3184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f4232'/%3E%3Cpath d='M32 50s-16-10.2-16-22.2C16 20.6 21.4 16 27.2 16c3.4 0 6.4 1.8 8 4.5 1.6-2.7 4.6-4.5 8-4.5 5.8 0 11.2 4.6 11.2 11.8C54.4 39.8 32 50 32 50z' fill='%23e63946' transform='translate(-3.2,0)'/%3E%3C/svg%3E" />
+  <title>Herzln – Kartenspiel Begleiter</title>
+  <style>
+    /* ==========================================================================
+       HERZLN – 100% EIGENSTÄNDIGES CSS (LIGHT & DARK MODE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f2f4f1;
+      --bg-card: #ffffff;
+      --bg-subtle: #f7f8f6;
+      --bg-tabs: #e5eae7;
+      --bg-emerald-dark: #0a2e23;
+      --bg-emerald: #0f4232;
+      --bg-emerald-light: #165944;
+
+      --text-main: #18221e;
+      --text-muted: #5a6b64;
+      --text-light: #899992;
+      --text-on-dark: #ffffff;
+
+      --heart: #d92638;
+      --heart-hover: #be1e2e;
+      --heart-soft: #fdecee;
+      --heart-border: #f7c5cb;
+
+      --gold: #d99b00;
+      --gold-bg: #fff8e6;
+      --gold-border: #f5d882;
+      --gold-text: #8a6100;
+
+      --green-pos: #15803d;
+      --green-soft: #e9f7ef;
+      --green-border: #b7e4c7;
+
+      --border: #e2e7e4;
+      --shadow-sm: 0 2px 6px rgba(10, 46, 35, 0.06);
+      --shadow-md: 0 8px 24px rgba(10, 46, 35, 0.10);
+      --shadow-lg: 0 16px 40px rgba(10, 46, 35, 0.18);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0d1512;
+      --bg-card: #15211d;
+      --bg-subtle: #1c2c26;
+      --bg-tabs: #1a2823;
+      --bg-emerald-dark: #071d16;
+      --bg-emerald: #103b2d;
+      --bg-emerald-light: #195642;
+
+      --text-main: #edf4f0;
+      --text-muted: #9eb3aa;
+      --text-light: #71887e;
+      --text-on-dark: #ffffff;
+
+      --heart: #ff5c6c;
+      --heart-hover: #ff4255;
+      --heart-soft: rgba(255, 92, 108, 0.14);
+      --heart-border: rgba(255, 92, 108, 0.35);
+
+      --gold: #f0b429;
+      --gold-bg: rgba(240, 180, 41, 0.13);
+      --gold-border: rgba(240, 180, 41, 0.35);
+      --gold-text: #f7c948;
+
+      --green-pos: #4ade80;
+      --green-soft: rgba(74, 222, 128, 0.13);
+      --green-border: rgba(74, 222, 128, 0.32);
+
+      --border: #263a33;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .hold-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    /* App-Container */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 32px;
+    }
+
+    /* Header (Smaragdgrün) */
+    .top-header {
+      background: linear-gradient(145deg, var(--bg-emerald) 0%, var(--bg-emerald-dark) 100%);
+      color: var(--text-on-dark);
+      padding: 16px 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e63946, var(--heart));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(217, 38, 56, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #f5d882;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn.active-toggle {
+      background: rgba(245, 216, 130, 0.24);
+      border-color: #f5d882;
+      color: #f5d882;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .icon-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    /* Hauptbereich */
+    .main-content {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Karten */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* Layout-Helfer */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    /* Setup-Bildschirm */
+    .setup-hero {
+      background: linear-gradient(145deg, var(--bg-emerald) 0%, var(--bg-emerald-dark) 100%);
+      color: #fff;
+      text-align: center;
+      padding: 18px 20px 44px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .setup-top-tools {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .setup-hero .brand-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      font-size: 30px;
+      margin: 0 auto 12px;
+    }
+
+    .setup-hero h1 {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .setup-hero p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .suit-row {
+      margin-top: 12px;
+      font-size: 16px;
+      letter-spacing: 0.45em;
+      color: #f5d882;
+      opacity: 0.9;
+    }
+
+    .setup-body {
+      padding: 0 16px 24px;
+      margin-top: -24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Auswahlbuttons & Eingabefelder */
+    .choice-btn {
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn.active {
+      background: var(--bg-emerald);
+      border-color: var(--bg-emerald);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 66, 50, 0.25);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .text-input:focus {
+      border-color: var(--bg-emerald-light);
+      background: var(--bg-card);
+    }
+
+    /* Toggle-Box & Switch */
+    .toggle-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .toggle-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .switch {
+      width: 50px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--border);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .switch.on {
+      background: var(--bg-emerald-light);
+    }
+
+    .switch-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease;
+    }
+
+    .switch.on .switch-knob {
+      transform: translateX(22px);
+    }
+
+    /* Haupt-Buttons */
+    .btn-primary {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #e63946, var(--heart));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(217, 38, 56, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    .btn-emerald {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--bg-emerald-light), var(--bg-emerald));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      box-shadow: 0 5px 14px rgba(15, 66, 50, 0.24);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn-emerald:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-danger-soft {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: var(--heart-soft);
+      border: 1px solid var(--heart-border);
+      color: var(--heart);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .link-btn {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: underline;
+      padding: 4px 6px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-tabs);
+      padding: 4px;
+      border-radius: 14px;
+    }
+
+    .tabs.tabs-3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .tab-btn {
+      padding: 10px 6px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Wer ist dran Karte */
+    .turn-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .turn-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .pot-badge {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .pot-badge-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold-text);
+    }
+
+    .pot-badge-val {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold-text);
+    }
+
+    /* Spieler-Chips */
+    .player-chip {
+      position: relative;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+      transition: all 0.15s ease;
+    }
+
+    .player-chip.active {
+      background: var(--bg-card);
+      border-color: var(--bg-emerald-light);
+      box-shadow: 0 0 0 2px rgba(22, 89, 68, 0.18);
+    }
+
+    .player-chip.locked {
+      cursor: default;
+    }
+
+    .dran-pill {
+      position: absolute;
+      top: -9px;
+      background: var(--heart);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .player-chip-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-chip-score {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hint-text {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-light);
+      text-align: center;
+    }
+
+    /* 5-Phasen-Stepper */
+    .phase-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .phase-step {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 4px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .phase-step.active {
+      background: var(--bg-emerald);
+      border-color: var(--bg-emerald);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phase-step.done {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-pos);
+    }
+
+    .phase-step-icon {
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .phase-step-label {
+      font-size: 10px;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Phasen-Karte */
+    .phase-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .phase-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .phase-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-pill.ok {
+      background: var(--green-soft);
+      color: var(--green-pos);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-pill.pending {
+      background: var(--gold-bg);
+      color: var(--gold-text);
+      border: 1px solid var(--gold-border);
+    }
+
+    .status-pill.heart {
+      background: var(--heart-soft);
+      color: var(--heart);
+      border: 1px solid var(--heart-border);
+    }
+
+    /* Zähler-Liste (Stiche, Herz, Ober) */
+    .counter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .counter-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .counter-pts {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .counter-pts.neg {
+      color: var(--heart);
+      font-weight: 700;
+    }
+
+    .counter-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+
+    .step-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      background: var(--bg-tabs);
+    }
+
+    .step-val {
+      min-width: 26px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    /* Herz König Auswahl */
+    .king-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .king-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 15px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .king-btn.selected {
+      background: var(--heart-soft);
+      border-color: var(--heart);
+    }
+
+    .king-btn-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .king-btn-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .king-btn.selected .king-btn-sub {
+      color: var(--heart);
+      font-weight: 700;
+    }
+
+    /* Unter ansetzen */
+    .unter-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .unter-btn.placed {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .unter-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .rank-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--bg-tabs);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .unter-btn.placed .rank-badge {
+      background: var(--green-pos);
+      color: #fff;
+    }
+
+    /* Einfacher Modus (ohne Punkte) */
+    .simple-phase-center {
+      text-align: center;
+      padding: 18px 8px 24px;
+    }
+
+    .simple-phase-icon {
+      font-size: 46px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    /* Punktestand & Verlauf */
+    .score-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      text-align: left;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .score-row:active {
+      transform: scale(0.99);
+    }
+
+    .score-row.leader {
+      background: var(--gold-bg);
+      border-color: var(--gold-border);
+    }
+
+    .score-row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .stat-hint-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-tabs);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .score-pos { color: var(--green-pos); }
+    .score-neg { color: var(--heart); }
+    .score-zero { color: var(--text-muted); }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .delta-chip {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, filter 0.12s ease;
+    }
+
+    .delta-chip:active {
+      transform: scale(0.95);
+      filter: brightness(0.95);
+    }
+
+    .delta-chip.pos {
+      background: var(--green-soft);
+      color: var(--green-pos);
+      border: 1px solid var(--green-border);
+    }
+
+    .delta-chip.neg {
+      background: var(--heart-soft);
+      color: var(--heart);
+      border: 1px solid var(--heart-border);
+    }
+
+    /* Spieler-Statistik-Modal */
+    .stat-hero {
+      background: linear-gradient(145deg, var(--bg-emerald) 0%, var(--bg-emerald-dark) 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .stat-hero-rank {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f5d882;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-hero-score {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .stat-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-row-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .stat-count-pill {
+      display: inline-block;
+      min-width: 36px;
+      text-align: center;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-unter-box {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .unter-ranks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .unter-rank-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    /* Einstellungen Stepper */
+    .payout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .stepper-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .mini-btn:active:not(:disabled) {
+      transform: scale(0.92);
+      background: var(--border);
+    }
+
+    .mini-val {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--text-main);
+    }
+
+    /* Abend-Awards */
+    .awards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .award-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .award-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .award-winner {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .award-val {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-text);
+    }
+
+    /* Archiv */
+    .archive-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .archive-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-mini-action {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .btn-mini-action.danger {
+      color: var(--heart);
+      border-color: var(--heart-border);
+      background: var(--heart-soft);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 16, 12, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      padding: 20px;
+      animation: popIn 0.18s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 60;
+      background: var(--bg-emerald-dark);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Text-Helfer */
+    .text-heart { color: var(--heart); }
+    .text-green { color: var(--green-pos); }
+    .text-muted { color: var(--text-muted); }
+    .text-sm { font-size: 13px; }
+    .text-xs { font-size: 12px; }
+    .fw-bold { font-weight: 700; }
+    .fw-extra { font-weight: 800; }
+
+    /* Regelwerk-Modal */
+    .rules-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .rules-intro {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .rules-section {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+
+    .rules-section h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rules-section h5 {
+      margin: 10px 0 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rules-section p {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .rules-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .rules-list li strong {
+      color: var(--text-main);
+    }
+
+    .rules-table-wrap {
+      overflow-x: auto;
+      margin: 8px 0 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .rules-table th,
+    .rules-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .rules-table th {
+      background: var(--bg-tabs);
+      font-weight: 800;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .rules-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .rules-payout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .rules-payout-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .rules-payout-box .fw-extra {
+      margin-bottom: 4px;
+      color: var(--gold-text);
+    }
+
+    .rules-callout {
+      background: var(--gold-bg);
+      border: 1px solid var(--gold-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--gold-text);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 380px) {
+      .king-grid { grid-template-columns: 1fr; }
+      .awards-grid { grid-template-columns: 1fr; }
+      .rules-payout-grid { grid-template-columns: 1fr; }
+      .turn-name { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app" class="app-shell"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay">
+    <div id="modal-box" class="modal-box"></div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * HERZLN – KARTENSPIEL BEGLEITER (100% EIGENSTÄNDIG, OFFLINE-FÄHIG)
+     * ==========================================================================
+     */
+
+    const STORAGE_KEY = 'herzln_app_state_v1';
+    const ARCHIVE_KEY = 'herzln_archive_v1';
+    const THEME_KEY = 'herzln_theme_v1';
+
+    const PHASES = [
+      { id: 'stiche', name: 'Stiche', short: 'Stiche', icon: '♣' },
+      { id: 'herz', name: 'Herz', short: 'Herz', icon: '♥' },
+      { id: 'ober', name: 'Ober', short: 'Ober', icon: '♠' },
+      { id: 'herzkoenig', name: 'Herz König', short: 'Herz K.', icon: '♦' },
+      { id: 'unter', name: 'Unter ansetzen', short: 'Unter', icon: '★' }
+    ];
+
+    const DEFAULT_PAYOUTS = {
+      4: [15, 10, 5, 2], // Summe = 32
+      3: [20, 10, 4]     // Summe = 34
+    };
+
+    const DEFAULT_POINT_VALUES = {
+      stiche: 1,
+      herz: 1,
+      ober: 2,
+      herzkoenig: 8
+    };
+
+    function createDefaultState() {
+      return {
+        screen: 'setup', // 'setup' | 'game' | 'archive'
+        playerCount: 4,
+        setupNames: ['Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4'],
+        pointsMode: true,
+        pointValues: { ...DEFAULT_POINT_VALUES },
+        payouts: {
+          4: [...DEFAULT_PAYOUTS[4]],
+          3: [...DEFAULT_PAYOUTS[3]]
+        },
+
+        // Aktives Spiel
+        players: [],           // [{ name: string, score: number }]
+        currentPlayerIndex: 0, // Aktueller Geber
+        phaseIndex: 0,         // 0..4
+        roundNumber: 1,        // Durchgang Nr. X
+        activeTab: 'play',     // 'play' | 'scores' | 'archive'
+        history: [],           // Verlauf für Undo, Statistik & Protokoll
+
+        // Temporäre Eingabe für aktuelle Phase
+        inputCounts: [0, 0, 0, 0],
+        selectedKingIndex: null,
+        unterOrder: []
+      };
+    }
+
+    let state = loadState();
+    let archive = loadArchive();
+    let theme = loadTheme();
+    let wakeLockEnabled = false;
+    let wakeLockSentinel = null;
+    let toastTimer = null;
+
+    // ==========================================================================
+    // THEME (DARK MODE) & WAKE LOCK
+    // ==========================================================================
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          return 'dark';
+        }
+      } catch (e) {}
+      return 'light';
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem(THEME_KEY, theme);
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      render();
+      showToast(theme === 'dark' ? 'Dark Mode aktiviert 🌙' : 'Light Mode aktiviert ☀️');
+    }
+
+    async function requestWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        wakeLockEnabled = false;
+        showToast('Bildschirm wach halten wird von diesem Browser nicht unterstützt.');
+        render();
+        return;
+      }
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+        });
+      } catch (err) {
+        wakeLockEnabled = false;
+        showToast('Wake Lock konnte nicht aktiviert werden.');
+        render();
+      }
+    }
+
+    async function releaseWakeLock() {
+      if (wakeLockSentinel) {
+        try {
+          await wakeLockSentinel.release();
+        } catch (e) {}
+        wakeLockSentinel = null;
+      }
+    }
+
+    async function toggleWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        showToast('Wake Lock wird von diesem Browser nicht unterstützt.');
+        return;
+      }
+      wakeLockEnabled = !wakeLockEnabled;
+      if (wakeLockEnabled) {
+        await requestWakeLock();
+        if (wakeLockEnabled) showToast('Bildschirm bleibt wach 💡');
+      } else {
+        await releaseWakeLock();
+        showToast('Bildschirm-Sperre wieder normal.');
+      }
+      render();
+    }
+
+    document.addEventListener('visibilitychange', async () => {
+      if (wakeLockEnabled && document.visibilityState === 'visible') {
+        await requestWakeLock();
+      }
+    });
+
+    // ==========================================================================
+    // HOLD-TO-REPEAT (BUTTON DRAUF BLEIBEN = SCHNELLER HOCH-/RUNTERZÄHLEN)
+    // ==========================================================================
+    let holdTimeout = null;
+    let holdSteps = 0;
+    let holdActionFn = null;
+
+    function stopHold() {
+      if (holdTimeout) {
+        clearTimeout(holdTimeout);
+        holdTimeout = null;
+      }
+      holdSteps = 0;
+      holdActionFn = null;
+    }
+
+    function runHoldStep() {
+      if (!holdActionFn) return;
+      const keepGoing = holdActionFn();
+      if (keepGoing === false) {
+        stopHold();
+        return;
+      }
+      holdSteps += 1;
+      const delay = holdSteps >= 12 ? 40 : holdSteps >= 5 ? 70 : 130;
+      holdTimeout = setTimeout(runHoldStep, delay);
+    }
+
+    function attachHoldAction(el, actionFn) {
+      if (!el) return;
+      el.classList.add('hold-btn');
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+      el.addEventListener('pointerdown', (e) => {
+        if (el.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        e.preventDefault();
+        stopHold();
+        const keepGoing = actionFn();
+        if (keepGoing === false) return;
+        holdActionFn = actionFn;
+        holdSteps = 1;
+        holdTimeout = setTimeout(runHoldStep, 350);
+      });
+    }
+
+    window.addEventListener('pointerup', stopHold);
+    window.addEventListener('pointercancel', stopHold);
+    window.addEventListener('blur', stopHold);
+
+    // ==========================================================================
+    // SPEICHERN & LADEN (SPIEL & ARCHIV)
+    // ==========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const merged = Object.assign(createDefaultState(), parsed);
+        merged.pointValues = Object.assign({ ...DEFAULT_POINT_VALUES }, parsed.pointValues || {});
+        return merged;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadArchive() {
+      try {
+        const raw = localStorage.getItem(ARCHIVE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveArchive() {
+      try {
+        localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      } catch (e) {}
+    }
+
+    // ==========================================================================
+    // HILFSFUNKTIONEN
+    // ==========================================================================
+    function getPointValues() {
+      return state.pointValues || DEFAULT_POINT_VALUES;
+    }
+
+    function getPotTotal(count = state.playerCount) {
+      const pv = getPointValues();
+      const sticheCount = count === 4 ? 8 : 10;
+      return (sticheCount * pv.stiche) + (8 * pv.herz) + (4 * pv.ober) + pv.herzkoenig;
+    }
+
+    function getPhaseDescription(phaseIdx, count = state.playerCount) {
+      const pv = getPointValues();
+      if (phaseIdx === 0) {
+        const c = count === 4 ? 8 : 10;
+        return `Jeder Stich zählt ${pv.stiche} Pkt. (${c} Stiche = ${c * pv.stiche} Pkt.).`;
+      }
+      if (phaseIdx === 1) {
+        return `Jede Herz-Karte zählt ${pv.herz} Pkt. (8 Karten = ${8 * pv.herz} Pkt.).`;
+      }
+      if (phaseIdx === 2) {
+        return `Jeder Ober zählt ${pv.ober} Pkt. (4 Ober = ${4 * pv.ober} Pkt.).`;
+      }
+      if (phaseIdx === 3) {
+        return `Wer den Herz König kassiert, zahlt ${pv.herzkoenig} Pkt.`;
+      }
+      const payouts = getCurrentPayouts();
+      const sum = payouts.reduce((a, b) => a + b, 0);
+      return `Spieler nach Platzierung antippen – insgesamt ${sum} Pkt. werden aufgeteilt.`;
+    }
+
+    function getPhaseTargetCount(phaseIdx, count = state.playerCount) {
+      if (phaseIdx === 0) return count === 4 ? 8 : 10;
+      if (phaseIdx === 1) return 8;
+      if (phaseIdx === 2) return 4;
+      if (phaseIdx === 3) return 1;
+      return count;
+    }
+
+    function getCurrentPayouts() {
+      return state.payouts[state.playerCount] || DEFAULT_PAYOUTS[state.playerCount];
+    }
+
+    function resetPhaseInputs() {
+      state.inputCounts = Array(state.playerCount).fill(0);
+      state.selectedKingIndex = null;
+      state.unterOrder = [];
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatSigned(num) {
+      return num > 0 ? `+${num}` : `${num}`;
+    }
+
+    function scoreClass(num) {
+      if (num > 0) return 'score-pos';
+      if (num < 0) return 'score-neg';
+      return 'score-zero';
+    }
+
+    // ==========================================================================
+    // SPIELLOGIK
+    // ==========================================================================
+    function startGame() {
+      const count = state.playerCount;
+
+      state.players = [];
+      for (let i = 0; i < count; i++) {
+        const rawName = (state.setupNames[i] || '').trim();
+        state.players.push({
+          name: rawName || `Spieler ${i + 1}`,
+          score: 0
+        });
+      }
+
+      state.screen = 'game';
+      state.currentPlayerIndex = 0;
+      state.phaseIndex = 0;
+      state.roundNumber = 1;
+      state.activeTab = 'play';
+      state.history = [];
+      resetPhaseInputs();
+      saveState();
+      render();
+      showToast('Spiel gestartet! Viel Spaß beim Herzln.');
+    }
+
+    function advanceTurnWithoutPoints() {
+      state.history.push({
+        type: 'simple',
+        roundNumber: state.roundNumber,
+        phaseIndex: state.phaseIndex,
+        prevPlayerIndex: state.currentPlayerIndex,
+        deltas: Array(state.playerCount).fill(0)
+      });
+
+      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % state.playerCount;
+      if (state.phaseIndex < 4) {
+        state.phaseIndex += 1;
+      } else {
+        state.phaseIndex = 0;
+        state.roundNumber += 1;
+      }
+      resetPhaseInputs();
+      saveState();
+      render();
+    }
+
+    function submitPhasePoints() {
+      const pIdx = state.phaseIndex;
+      const count = state.playerCount;
+      const pv = getPointValues();
+      const deltas = Array(count).fill(0);
+      let countsSnapshot = null;
+
+      if (pIdx === 0) {
+        const target = getPhaseTargetCount(pIdx, count);
+        const sum = state.inputCounts.reduce((a, b) => a + b, 0);
+        if (sum !== target) return;
+        countsSnapshot = [...state.inputCounts];
+        for (let i = 0; i < count; i++) deltas[i] = -(state.inputCounts[i] * pv.stiche);
+      } else if (pIdx === 1) {
+        const target = getPhaseTargetCount(pIdx, count);
+        const sum = state.inputCounts.reduce((a, b) => a + b, 0);
+        if (sum !== target) return;
+        countsSnapshot = [...state.inputCounts];
+        for (let i = 0; i < count; i++) deltas[i] = -(state.inputCounts[i] * pv.herz);
+      } else if (pIdx === 2) {
+        const sum = state.inputCounts.reduce((a, b) => a + b, 0);
+        if (sum !== 4) return;
+        countsSnapshot = [...state.inputCounts];
+        for (let i = 0; i < count; i++) deltas[i] = -(state.inputCounts[i] * pv.ober);
+      } else if (pIdx === 3) {
+        if (state.selectedKingIndex === null) return;
+        countsSnapshot = Array(count).fill(0);
+        countsSnapshot[state.selectedKingIndex] = 1;
+        deltas[state.selectedKingIndex] = -pv.herzkoenig;
+      } else if (pIdx === 4) {
+        if (state.unterOrder.length !== count) return;
+        const payouts = getCurrentPayouts();
+        state.unterOrder.forEach((playerIdx, rankIdx) => {
+          deltas[playerIdx] = payouts[rankIdx] || 0;
+        });
+      }
+
+      for (let i = 0; i < count; i++) {
+        state.players[i].score += deltas[i];
+      }
+
+      state.history.push({
+        type: 'points',
+        roundNumber: state.roundNumber,
+        phaseIndex: state.phaseIndex,
+        prevPlayerIndex: state.currentPlayerIndex,
+        deltas: [...deltas],
+        counts: countsSnapshot,
+        unterOrder: pIdx === 4 ? [...state.unterOrder] : null
+      });
+
+      state.currentPlayerIndex = (state.currentPlayerIndex + 1) % count;
+      if (state.phaseIndex < 4) {
+        state.phaseIndex += 1;
+      } else {
+        state.phaseIndex = 0;
+        state.roundNumber += 1;
+        showToast(`Durchgang ${state.roundNumber - 1} abgeschlossen!`);
+      }
+
+      resetPhaseInputs();
+      saveState();
+      render();
+    }
+
+    function undoLastRound() {
+      if (state.history.length === 0) return;
+      const last = state.history.pop();
+      if (last.type === 'points' && last.deltas) {
+        for (let i = 0; i < state.playerCount; i++) {
+          state.players[i].score -= last.deltas[i];
+        }
+      }
+      state.roundNumber = last.roundNumber;
+      state.phaseIndex = last.phaseIndex;
+      state.currentPlayerIndex = last.prevPlayerIndex;
+      resetPhaseInputs();
+      saveState();
+      render();
+      showToast('Letzte Runde rückgängig gemacht.');
+    }
+
+    function setActivePlayerManually(idx) {
+      // Geber darf nur in der ersten Runde manuell gewählt werden
+      if (state.history.length > 0) return;
+      if (state.currentPlayerIndex === idx) return;
+      state.currentPlayerIndex = idx;
+      saveState();
+      render();
+      showToast(`🃏 Geber: ${state.players[idx].name}`);
+    }
+
+    // ==========================================================================
+    // SPIELER-STATISTIKEN, AWARDS & TEILEN
+    // ==========================================================================
+    function computePlayerStats(playerIdx) {
+      const pv = getPointValues();
+      const stats = {
+        sticheCount: 0,
+        stichePts: 0,
+        herzCount: 0,
+        herzPts: 0,
+        oberCount: 0,
+        oberPts: 0,
+        kingCount: 0,
+        kingPts: 0,
+        unterRanks: Array(state.playerCount).fill(0),
+        unterPts: 0
+      };
+
+      state.history.forEach(entry => {
+        if (entry.type !== 'points' || !entry.deltas) return;
+        const delta = entry.deltas[playerIdx] || 0;
+        const hasCounts = Array.isArray(entry.counts);
+
+        if (entry.phaseIndex === 0) {
+          const c = hasCounts ? (entry.counts[playerIdx] || 0) : (pv.stiche > 0 ? Math.round(Math.abs(delta) / pv.stiche) : 0);
+          stats.sticheCount += c;
+          stats.stichePts += delta;
+        } else if (entry.phaseIndex === 1) {
+          const c = hasCounts ? (entry.counts[playerIdx] || 0) : (pv.herz > 0 ? Math.round(Math.abs(delta) / pv.herz) : 0);
+          stats.herzCount += c;
+          stats.herzPts += delta;
+        } else if (entry.phaseIndex === 2) {
+          const c = hasCounts ? (entry.counts[playerIdx] || 0) : (pv.ober > 0 ? Math.round(Math.abs(delta) / pv.ober) : 0);
+          stats.oberCount += c;
+          stats.oberPts += delta;
+        } else if (entry.phaseIndex === 3) {
+          const c = hasCounts ? (entry.counts[playerIdx] || 0) : (delta < 0 ? 1 : 0);
+          stats.kingCount += c;
+          stats.kingPts += delta;
+        } else if (entry.phaseIndex === 4) {
+          stats.unterPts += delta;
+          if (Array.isArray(entry.unterOrder)) {
+            const rankIdx = entry.unterOrder.indexOf(playerIdx);
+            if (rankIdx !== -1 && rankIdx < stats.unterRanks.length) {
+              stats.unterRanks[rankIdx] += 1;
+            }
+          }
+        }
+      });
+
+      return stats;
+    }
+
+    function openPlayerStatsModal(playerIdx) {
+      const player = state.players[playerIdx];
+      if (!player) return;
+
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      const stats = computePlayerStats(playerIdx);
+
+      const ranked = state.players
+        .map((p, i) => ({ score: p.score, i }))
+        .sort((a, b) => b.score - a.score);
+      const rankPos = ranked.findIndex(r => r.i === playerIdx) + 1;
+
+      const rows = [
+        { icon: '♣', label: 'Stiche', count: stats.sticheCount, pts: stats.stichePts, isHeart: false },
+        { icon: '♥', label: 'Herz-Karten', count: stats.herzCount, pts: stats.herzPts, isHeart: true },
+        { icon: '♠', label: 'Ober', count: stats.oberCount, pts: stats.oberPts, isHeart: false },
+        { icon: '♦', label: 'Herz König', count: stats.kingCount, pts: stats.kingPts, isHeart: true }
+      ];
+
+      box.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">${escapeHtml(player.name)}</h3>
+          <button type="button" id="modal-close" class="modal-close">✕</button>
+        </div>
+
+        <div class="stat-hero">
+          <div>
+            <div class="stat-hero-rank">Aktuell ${rankPos}. Platz</div>
+            <div class="stat-hero-score">${formatSigned(player.score)} Pkt.</div>
+          </div>
+          <div style="font-size: 32px;">📊</div>
+        </div>
+
+        <span class="section-label">Kassierte Stiche & Karten</span>
+        <div class="stat-list">
+          ${rows.map(r => `
+            <div class="stat-row">
+              <div class="stat-row-left">
+                <div class="stat-icon ${r.isHeart ? 'text-heart' : ''}">${r.icon}</div>
+                <span class="fw-bold text-sm">${r.label}</span>
+              </div>
+              <div class="stat-row-right">
+                <span class="stat-count-pill">${r.count}×</span>
+                <span class="fw-extra text-sm ${scoreClass(r.pts)}" style="min-width: 58px; text-align: right;">${formatSigned(r.pts)} Pkt.</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="stat-unter-box">
+          <div class="row-between">
+            <span class="fw-extra text-sm">★ Unter ansetzen</span>
+            <span class="fw-extra text-sm ${scoreClass(stats.unterPts)}">${formatSigned(stats.unterPts)} Pkt.</span>
+          </div>
+          <div class="unter-ranks-grid">
+            ${stats.unterRanks.map((cnt, rIdx) => `
+              <div class="unter-rank-pill">
+                <div class="text-xs text-muted fw-bold">${rIdx + 1}. Platz</div>
+                <div class="fw-extra" style="font-size: 16px; margin-top: 2px;">${cnt}×</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      overlay.classList.add('open');
+      document.getElementById('modal-close').onclick = closeModal;
+    }
+
+    function computeEveningAwards() {
+      const pointsRounds = state.history.filter(h => h.type === 'points');
+      if (pointsRounds.length === 0) return [];
+
+      const allStats = state.players.map((p, idx) => {
+        const s = computePlayerStats(idx);
+        return {
+          name: p.name,
+          ...s,
+          minusTotal: Math.abs(s.stichePts + s.herzPts + s.oberPts + s.kingPts),
+          unterFirsts: s.unterRanks[0] || 0
+        };
+      });
+
+      const awards = [];
+
+      function addMaxAward(emoji, title, field, unit) {
+        const maxVal = Math.max(...allStats.map(s => s[field]));
+        if (maxVal <= 0) return;
+        const winners = allStats.filter(s => s[field] === maxVal).map(s => s.name);
+        awards.push({ emoji, title, winners: winners.join(' & '), value: `${maxVal} ${unit}` });
+      }
+
+      addMaxAward('👑', 'Herz-König-Magnet', 'kingCount', '× Herz König');
+      addMaxAward('🃏', 'Ober-Sammler', 'oberCount', '× Ober');
+      addMaxAward('❤️', 'Herz-Brecher', 'herzCount', '× Herz');
+      addMaxAward('🎯', 'Stich-Maschine', 'sticheCount', '× Stiche');
+      addMaxAward('🏆', 'Unter-Legende', 'unterFirsts', '× 1. Platz');
+
+      const hasMinus = pointsRounds.some(h => h.phaseIndex < 4);
+      if (hasMinus) {
+        const minMinus = Math.min(...allStats.map(s => s.minusTotal));
+        const lucky = allStats.filter(s => s.minusTotal === minMinus).map(s => s.name);
+        awards.push({
+          emoji: '🛡️',
+          title: 'Glückspilz',
+          winners: lucky.join(' & '),
+          value: `nur −${minMinus} Minuspkt.`
+        });
+      }
+
+      return awards;
+    }
+
+    function buildShareText(playersList, roundsCount, awardsList, dateStr = null) {
+      const ranked = [...playersList].sort((a, b) => b.score - a.score);
+      const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+      const lines = [
+        `♥️ Herzln – Ergebnis${dateStr ? ` (${dateStr})` : ''}`,
+        `🃏 ${roundsCount} ${roundsCount === 1 ? 'Runde' : 'Runden'} gespielt`,
+        ''
+      ];
+
+      ranked.forEach((p, idx) => {
+        lines.push(`${medals[idx] || `${idx + 1}.`} ${p.name}: ${formatSigned(p.score)} Pkt.`);
+      });
+
+      if (awardsList && awardsList.length > 0) {
+        lines.push('', '🏅 Abend-Awards:');
+        awardsList.forEach(a => {
+          lines.push(`${a.emoji} ${a.title}: ${a.winners} (${a.value})`);
+        });
+      }
+
+      return lines.join('\n');
+    }
+
+    async function shareText(text) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Herzln – Ergebnis', text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback über execCommand('copy') (funktioniert auch in iFrames)
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Ergebnis kopiert! 📋');
+      } catch (e) {
+        showToast('Kopieren fehlgeschlagen.');
+      }
+    }
+
+    function archiveCurrentGame(startRematch = false) {
+      const pointsRounds = state.history.filter(h => h.type === 'points').length;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('de-AT', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      }) + ', ' + now.toLocaleTimeString('de-AT', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+
+      const entry = {
+        id: Date.now(),
+        date: dateStr,
+        rounds: pointsRounds || state.history.length,
+        players: state.players.map(p => ({ name: p.name, score: p.score })),
+        awards: computeEveningAwards()
+      };
+
+      archive.unshift(entry);
+      saveArchive();
+      closeModal();
+
+      if (startRematch) {
+        state.players.forEach(p => { p.score = 0; });
+        state.history = [];
+        state.phaseIndex = 0;
+        state.roundNumber = 1;
+        state.currentPlayerIndex = 0;
+        state.activeTab = 'play';
+        resetPhaseInputs();
+        saveState();
+        render();
+        showToast('Archiviert! Revanche gestartet 🃏');
+      } else {
+        state.activeTab = 'archive';
+        saveState();
+        render();
+        showToast('Spiel im Archiv gespeichert 🏆');
+      }
+    }
+
+    // ==========================================================================
+    // RENDER: SETUP
+    // ==========================================================================
+    function renderSetup() {
+      const count = state.playerCount;
+      const pot = getPotTotal(count);
+
+      let nameInputsHtml = '';
+      for (let i = 0; i < count; i++) {
+        nameInputsHtml += `
+          <div class="input-group">
+            <label class="input-label">Spieler ${i + 1}</label>
+            <input
+              type="text"
+              class="text-input"
+              data-setup-name="${i}"
+              value="${escapeHtml(state.setupNames[i] || '')}"
+              placeholder="Spieler ${i + 1}"
+              maxlength="18"
+            />
+          </div>
+        `;
+      }
+
+      return `
+        <div class="setup-hero">
+          <div class="setup-top-tools">
+            <button type="button" id="btn-rules" class="icon-btn" title="Spielanleitung & Regeln">
+              📖
+            </button>
+            <button type="button" id="btn-wakelock" class="icon-btn ${wakeLockEnabled ? 'active-toggle' : ''}" title="Bildschirm wach halten">
+              ${wakeLockEnabled ? '💡' : '🔦'}
+            </button>
+            <button type="button" id="btn-theme" class="icon-btn" title="Dark Mode umschalten">
+              ${theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+          </div>
+          <div class="brand-icon">♥</div>
+          <h1>Herzln</h1>
+          <p>Dein Begleiter fürs österreichische Herzln</p>
+          <div class="suit-row">♥ ♦ ♠ ♣</div>
+        </div>
+
+        <div class="setup-body">
+          <div class="card stack">
+            <!-- Spieleranzahl -->
+            <div>
+              <span class="section-label">Spieleranzahl</span>
+              <div class="grid-2">
+                <button type="button" data-set-count="3" class="choice-btn ${count === 3 ? 'active' : ''}">3 Spieler</button>
+                <button type="button" data-set-count="4" class="choice-btn ${count === 4 ? 'active' : ''}">4 Spieler</button>
+              </div>
+            </div>
+
+            <!-- Spielernamen -->
+            <div>
+              <span class="section-label">Spielernamen</span>
+              <div class="grid-2">
+                ${nameInputsHtml}
+              </div>
+            </div>
+
+            <!-- Punkte-Modus -->
+            <div class="toggle-box">
+              <div class="toggle-row">
+                <div>
+                  <div class="toggle-title">Punkte-Modus aktivieren</div>
+                  <div class="toggle-desc">
+                    ${state.pointsMode
+                      ? `Zählt Stiche, Herz, Ober, Herz König & Unter (Topf: ${pot} Pkt.)`
+                      : 'Zeigt nur an, wer Geber ist und welche Phase läuft'}
+                  </div>
+                </div>
+                <button type="button" id="toggle-points-setup" class="switch ${state.pointsMode ? 'on' : ''}" aria-label="Punkte-Modus umschalten">
+                  <span class="switch-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Start -->
+            <button type="button" id="start-game-btn" class="btn-primary">
+              Spiel starten
+            </button>
+
+            <div class="grid-2">
+              <button type="button" id="btn-open-archive-setup" class="btn-secondary">
+                🏆 Archiv (${archive.length})
+              </button>
+              <button type="button" id="btn-open-rules-setup" class="btn-secondary">
+                📖 Anleitung
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================================================
+    // RENDER: SPIELANSICHT
+    // ==========================================================================
+    function renderGame() {
+      const phase = PHASES[state.phaseIndex];
+      const activePlayer = state.players[state.currentPlayerIndex] || state.players[0];
+      const pot = getPotTotal();
+      const canSelectDealer = state.history.length === 0;
+
+      const headerHtml = `
+        <header class="top-header">
+          <div class="header-row">
+            <div class="brand">
+              <div class="brand-icon">♥</div>
+              <div>
+                <h1 class="brand-title">Herzln</h1>
+                <div class="brand-sub">Durchgang ${state.roundNumber} · ${phase.name}</div>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="btn-rules" class="icon-btn" title="Spielanleitung & Regeln">
+                📖
+              </button>
+              <button type="button" id="btn-wakelock" class="icon-btn ${wakeLockEnabled ? 'active-toggle' : ''}" title="Bildschirm wach halten">
+                ${wakeLockEnabled ? '💡' : '🔦'}
+              </button>
+              <button type="button" id="btn-theme" class="icon-btn" title="Dark Mode umschalten">
+                ${theme === 'dark' ? '☀️' : '🌙'}
+              </button>
+              <button type="button" id="btn-undo" class="icon-btn" title="Rückgängig" ${state.history.length === 0 ? 'disabled' : ''}>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+              </button>
+              <button type="button" id="btn-settings" class="icon-btn" title="Einstellungen">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </button>
+            </div>
+          </div>
+        </header>
+      `;
+
+      const tabsHtml = state.pointsMode ? `
+        <div class="tabs tabs-3">
+          <button type="button" data-tab="play" class="tab-btn ${state.activeTab === 'play' ? 'active' : ''}">Runde</button>
+          <button type="button" data-tab="scores" class="tab-btn ${state.activeTab === 'scores' ? 'active' : ''}">Punkte & Verlauf</button>
+          <button type="button" data-tab="archive" class="tab-btn ${state.activeTab === 'archive' ? 'active' : ''}">🏆 Archiv</button>
+        </div>
+      ` : `
+        <div class="tabs">
+          <button type="button" data-tab="play" class="tab-btn ${state.activeTab === 'play' ? 'active' : ''}">Aktuelle Runde</button>
+          <button type="button" data-tab="archive" class="tab-btn ${state.activeTab === 'archive' ? 'active' : ''}">🏆 Archiv</button>
+        </div>
+      `;
+
+      if (state.activeTab === 'archive') {
+        return `${headerHtml}<main class="main-content">${tabsHtml}${renderArchiveContent(false)}</main>`;
+      }
+
+      if (state.pointsMode && state.activeTab === 'scores') {
+        return `${headerHtml}<main class="main-content">${tabsHtml}${renderScoresTab()}</main>`;
+      }
+
+      const chipsHtml = state.players.map((p, idx) => {
+        const isCurrent = idx === state.currentPlayerIndex;
+        const innerHtml = `
+          ${isCurrent ? '<span class="dran-pill">🃏 Geber</span>' : ''}
+          <span class="player-chip-name">${escapeHtml(p.name)}</span>
+          ${state.pointsMode ? `<span class="player-chip-score ${scoreClass(p.score)}">${formatSigned(p.score)}</span>` : ''}
+        `;
+        if (canSelectDealer) {
+          return `<button type="button" data-select-active="${idx}" class="player-chip ${isCurrent ? 'active' : ''}">${innerHtml}</button>`;
+        }
+        return `<div class="player-chip locked ${isCurrent ? 'active' : ''}">${innerHtml}</div>`;
+      }).join('');
+
+      const turnCardHtml = `
+        <section class="card">
+          <div class="turn-header">
+            <div>
+              <span class="section-label" style="margin-bottom: 2px;">🃏 Geber</span>
+              <div class="turn-name">${escapeHtml(activePlayer.name)}</div>
+            </div>
+            ${state.pointsMode ? `
+              <div class="pot-badge">
+                <div class="pot-badge-label">Topf</div>
+                <div class="pot-badge-val">${pot} Pkt.</div>
+              </div>
+            ` : ''}
+          </div>
+          <div class="${state.playerCount === 4 ? 'grid-4' : 'grid-3'}">
+            ${chipsHtml}
+          </div>
+          <div class="hint-text">
+            ${canSelectDealer
+              ? 'Start-Geber antippen – wechselt danach automatisch im Kreis'
+              : '🔒 Geber wechselt automatisch im Kreis'}
+          </div>
+        </section>
+      `;
+
+      const stepperHtml = `
+        <div class="phase-stepper">
+          ${PHASES.map((ph, idx) => {
+            const cls = idx === state.phaseIndex ? 'active' : idx < state.phaseIndex ? 'done' : '';
+            return `
+              <div class="phase-step ${cls}">
+                <div class="phase-step-icon">${ph.icon}</div>
+                <div class="phase-step-label">${ph.short}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const phaseCardHtml = state.pointsMode
+        ? renderPointsPhaseCard(phase)
+        : renderSimplePhaseCard(phase);
+
+      return `
+        ${headerHtml}
+        <main class="main-content">
+          ${tabsHtml}
+          ${turnCardHtml}
+          ${stepperHtml}
+          ${phaseCardHtml}
+        </main>
+      `;
+    }
+
+    function renderSimplePhaseCard(phase) {
+      const desc = getPhaseDescription(state.phaseIndex, state.playerCount);
+      return `
+        <section class="card">
+          <div class="simple-phase-center">
+            <div class="simple-phase-icon ${phase.id === 'herz' || phase.id === 'herzkoenig' ? 'text-heart' : ''}">${phase.icon}</div>
+            <span class="section-label">Phase ${state.phaseIndex + 1} von 5</span>
+            <h2 style="margin: 2px 0 8px; font-size: 24px; font-weight: 800;">${phase.name}</h2>
+            <p class="phase-desc" style="max-width: 280px; margin: 0 auto;">${desc}</p>
+          </div>
+          <button type="button" id="btn-next-simple" class="btn-emerald">
+            Nächste Runde / Weiter →
+          </button>
+        </section>
+      `;
+    }
+
+    function renderPointsPhaseCard(phase) {
+      const pIdx = state.phaseIndex;
+      const count = state.playerCount;
+      const pv = getPointValues();
+      const desc = getPhaseDescription(pIdx, count);
+
+      let bodyHtml = '';
+      let isValid = false;
+      let statusBadge = '';
+
+      if (pIdx === 0 || pIdx === 1 || pIdx === 2) {
+        const target = getPhaseTargetCount(pIdx, count);
+        const currentSum = state.inputCounts.reduce((a, b) => a + b, 0);
+        const remaining = target - currentSum;
+        isValid = remaining === 0;
+
+        const unit = pIdx === 0 ? 'Stiche' : pIdx === 1 ? 'Herzen' : 'Ober';
+        const multiplier = pIdx === 0 ? pv.stiche : pIdx === 1 ? pv.herz : pv.ober;
+        statusBadge = isValid
+          ? `<span class="status-pill ok">Komplett ✓</span>`
+          : `<span class="status-pill pending">Noch ${remaining} ${unit}</span>`;
+
+        bodyHtml = `<div class="counter-list">` + state.players.map((p, idx) => {
+          const val = state.inputCounts[idx] || 0;
+          const pts = val * multiplier;
+          return `
+            <div class="counter-row no-select">
+              <div>
+                <div class="counter-name">${escapeHtml(p.name)}</div>
+                <div class="counter-pts ${pts > 0 ? 'neg' : ''}">${pts > 0 ? `−${pts} Punkte` : '0 Punkte'}</div>
+              </div>
+              <div class="counter-controls">
+                <button type="button" class="step-btn" data-count-dec="${idx}" ${val <= 0 ? 'disabled' : ''}>−</button>
+                <span class="step-val">${val}</span>
+                <button type="button" class="step-btn" data-count-inc="${idx}" ${remaining <= 0 ? 'disabled' : ''}>+</button>
+              </div>
+            </div>
+          `;
+        }).join('') + `</div>`;
+      } else if (pIdx === 3) {
+        isValid = state.selectedKingIndex !== null;
+        statusBadge = isValid
+          ? `<span class="status-pill ok">Gewählt ✓</span>`
+          : `<span class="status-pill heart">1 Spieler wählen</span>`;
+
+        bodyHtml = `<div class="king-grid">` + state.players.map((p, idx) => {
+          const selected = state.selectedKingIndex === idx;
+          return `
+            <button type="button" data-select-king="${idx}" class="king-btn ${selected ? 'selected' : ''}">
+              <div>
+                <div class="king-btn-name">${escapeHtml(p.name)}</div>
+                <div class="king-btn-sub">${selected ? `Zahlt −${pv.herzkoenig} Pkt.` : 'Antippen'}</div>
+              </div>
+              <span style="font-size: 22px; opacity: ${selected ? 1 : 0.3};" class="text-heart">♥</span>
+            </button>
+          `;
+        }).join('') + `</div>`;
+      } else if (pIdx === 4) {
+        const payouts = getCurrentPayouts();
+        isValid = state.unterOrder.length === count;
+        statusBadge = isValid
+          ? `<span class="status-pill ok">Alle platziert ✓</span>`
+          : `<span class="status-pill pending">Tippe ${state.unterOrder.length + 1}. Platz</span>`;
+
+        bodyHtml = `<div class="stack-sm" style="margin-bottom: 16px;">` + state.players.map((p, idx) => {
+          const rankIdx = state.unterOrder.indexOf(idx);
+          const isPlaced = rankIdx !== -1;
+          const reward = isPlaced ? payouts[rankIdx] : null;
+          return `
+            <button type="button" data-toggle-unter="${idx}" class="unter-btn ${isPlaced ? 'placed' : ''}">
+              <div class="unter-left">
+                <div class="rank-badge">${isPlaced ? `${rankIdx + 1}.` : '?'}</div>
+                <div style="text-align: left;">
+                  <div class="counter-name">${escapeHtml(p.name)}</div>
+                  <div class="text-xs text-muted">${isPlaced ? `${rankIdx + 1}. Platz` : 'Noch nicht platziert'}</div>
+                </div>
+              </div>
+              ${isPlaced ? `<span class="fw-extra text-green">+${reward} Pkt.</span>` : ''}
+            </button>
+          `;
+        }).join('') + (state.unterOrder.length > 0 ? `
+          <div style="text-align: right;">
+            <button type="button" id="btn-reset-unter" class="link-btn">Auswahl zurücksetzen</button>
+          </div>
+        ` : '') + `</div>`;
+      }
+
+      return `
+        <section class="card">
+          <div class="phase-top">
+            <div>
+              <span class="section-label" style="margin-bottom: 2px;">Phase ${pIdx + 1} von 5</span>
+              <h2 class="phase-title">
+                <span class="${pIdx === 1 || pIdx === 3 ? 'text-heart' : ''}">${phase.icon}</span>
+                ${phase.name}
+              </h2>
+              <p class="phase-desc">${desc}</p>
+            </div>
+            ${statusBadge}
+          </div>
+
+          ${bodyHtml}
+
+          <button type="button" id="btn-submit-phase" class="btn-emerald" ${isValid ? '' : 'disabled'}>
+            ${pIdx === 4 ? 'Topf aufteilen & Durchgang beenden' : 'Punkte speichern & weiter →'}
+          </button>
+        </section>
+      `;
+    }
+
+    // ==========================================================================
+    // MODALS (REGELWERK, EINSTELLUNGEN, ARCHIVIEREN & NEUES SPIEL)
+    // ==========================================================================
+    function openRulesModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+
+      box.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">📖 Regelwerk: Herzln</h3>
+          <button type="button" id="modal-close" class="modal-close">✕</button>
+        </div>
+
+        <div class="rules-content">
+          <p class="rules-intro">
+            <strong>Herzln (mit Schnapskarten)</strong> ist ein österreichisches Stich- und Anlegespiel für 3 oder 4 Spieler, bei dem in den ersten vier Phasen Minuspunkte vermieden werden und in der fünften Phase der angesammelte Punkte-Topf wieder unter den Spielern aufgeteilt wird.
+          </p>
+
+          <div class="rules-section">
+            <h4>1. Karten &amp; Vorbereitung</h4>
+            <p>Gespielt wird mit doppeldeutschen Karten (Schnapskarten: Eichel, Laub/Grün, Herz, Schelle). Die VIer-Karten kommen dabei nie ins Spiel.</p>
+            <ul class="rules-list">
+              <li><strong>Kartenreihenfolge (niedrig → hoch):</strong> VII – VIII – IX – X – Unter – Ober – König – Ass (Sau)</li>
+              <li><strong>Bei 4 Spielern (32 Karten):</strong> Alle vier VIIer-Karten bleiben im Spiel. Jeder Spieler erhält 8 Karten (8 Stiche pro Phase).</li>
+              <li><strong>Bei 3 Spielern (30 Karten):</strong> Zwei beliebige VIIer-Karten werden aussortiert – <strong>Herz VII</strong> muss jedoch im Spiel bleiben, damit immer alle 8 Herz-Karten im Deck sind. Jeder Spieler erhält 10 Karten (10 Stiche pro Phase).</li>
+              <li><strong>Geber:</strong> Zu Beginn wird ein Start-Geber bestimmt. Nach jeder einzelnen Phase wechselt der Geber im Uhrzeigersinn zum nächsten Spieler.</li>
+            </ul>
+          </div>
+
+          <div class="rules-section">
+            <h4>2. Spielablauf &amp; Grundregeln</h4>
+            <p>Ein vollständiger Durchgang besteht aus <strong>5 aufeinanderfolgenden Phasen</strong>.</p>
+            <h5>Grundregeln für die Stich-Phasen (Phasen 1 bis 4)</h5>
+            <ul class="rules-list">
+              <li><strong>Kein Trumpf:</strong> Alle vier Farben sind gleichwertig.</li>
+              <li><strong>Farbzwang:</strong> Die ausgespielte Farbe muss bedient werden. Wer die Farbe nicht hat, darf eine beliebige andere Karte abwerfen.</li>
+              <li><strong>Kein Stichzwang:</strong> Man muss eine ausgespielte Karte nicht überstechen.</li>
+              <li><strong>Stichgewinn:</strong> Die höchste Karte der ausgespielten Farbe gewinnt den Stich. Wer den Stich macht, spielt zum nächsten Stich aus.</li>
+            </ul>
+            <div class="rules-callout">
+              <strong>Übliche Zusatzregel (Phase 2 &amp; 4):</strong> Herz darf erst ausgespielt werden, wenn man nur noch Herz auf der Hand hat oder bereits einmal Herz auf eine andere Farbe abgeworfen wurde.
+            </div>
+          </div>
+
+          <div class="rules-section">
+            <h4>3. Die 5 Phasen &amp; Punktewertung</h4>
+            <p>In den Phasen 1 bis 4 sammeln die Spieler Minuspunkte, die zusammen den Topf bilden (<strong>32 Punkte</strong> bei 4 Spielern, <strong>34 Punkte</strong> bei 3 Spielern). In Phase 5 wird dieser gesamte Topf als Pluspunkte wieder ausgeschüttet.</p>
+
+            <div class="rules-table-wrap">
+              <table class="rules-table">
+                <thead>
+                  <tr>
+                    <th>Phase</th>
+                    <th>Ziel</th>
+                    <th>Wertung</th>
+                    <th>Topf</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Stiche</strong></td>
+                    <td>Keine Stiche machen</td>
+                    <td class="text-heart fw-bold">−1 Pkt. / Stich</td>
+                    <td>8 (4 Sp.)<br/>10 (3 Sp.)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Herz</strong></td>
+                    <td>Keine Herz-Karten stechen</td>
+                    <td class="text-heart fw-bold">−1 Pkt. / Herz</td>
+                    <td>8 Pkt.<br/>(8 Karten)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Ober</strong></td>
+                    <td>Keine Ober stechen</td>
+                    <td class="text-heart fw-bold">−2 Pkt. / Ober</td>
+                    <td>8 Pkt.<br/>(4 Ober)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Herz König</strong></td>
+                    <td>Nicht den Herz König kassieren</td>
+                    <td class="text-heart fw-bold">−8 Pkt.</td>
+                    <td>8 Pkt.<br/>(1 Karte)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. Unter ansetzen</strong></td>
+                    <td>Alle Handkarten zuerst ablegen</td>
+                    <td class="text-green fw-bold">Pluspunkte nach Platz</td>
+                    <td>+32 (4 Sp.)<br/>+34 (3 Sp.)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h5>Details zu Phase 5: Unter ansetzen</h5>
+            <p>Diese Phase ist kein Stichspiel, sondern ein Anlegespiel (ähnlich wie Domino):</p>
+            <ol class="rules-list">
+              <li><strong>Start:</strong> Es werden vier Reihen (eine pro Farbe) auf dem Tisch gebildet, wobei jede Farbe mit dem jeweiligen Unter beginnt. Den ersten Zug macht immer der Spieler mit dem Herz-Unter; danach geht es im Uhrzeigersinn weiter.</li>
+              <li><strong>Anlegen:</strong> Wer am Zug ist, legt genau eine passende Karte an eine bestehende Reihe an – lückenlos nach oben (Ober → König → Ass) oder nach unten (X → IX → VIII → VII) – oder eröffnet mit einem weiteren Unter eine neue Farbe.</li>
+              <li><strong>Aussetzen:</strong> Wer keine passende Karte anlegen kann, muss passen.</li>
+              <li><strong>Wertung:</strong> Sobald ein Spieler seine letzte Karte ablegt, belegt er den 1. Platz. Die übrigen Spieler spielen weiter, bis alle Plätze feststehen.</li>
+            </ol>
+
+            <h5>Aufteilung des Topfes (Pluspunkte)</h5>
+            <div class="rules-payout-grid">
+              <div class="rules-payout-box">
+                <div class="fw-extra">4 Spieler (Topf: 32 Pkt.)</div>
+                <div>1. Platz: <strong class="text-green">+15 Pkt.</strong></div>
+                <div>2. Platz: <strong class="text-green">+10 Pkt.</strong></div>
+                <div>3. Platz: <strong class="text-green">+5 Pkt.</strong></div>
+                <div>4. Platz: <strong class="text-green">+2 Pkt.</strong></div>
+              </div>
+              <div class="rules-payout-box">
+                <div class="fw-extra">3 Spieler (Topf: 34 Pkt.)</div>
+                <div>1. Platz: <strong class="text-green">+20 Pkt.</strong></div>
+                <div>2. Platz: <strong class="text-green">+10 Pkt.</strong></div>
+                <div>3. Platz: <strong class="text-green">+4 Pkt.</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rules-section">
+            <h4>4. Spielende &amp; Sieger</h4>
+            <p>Nach Phase 5 ist ein Durchgang abgeschlossen und der nächste Durchgang beginnt wieder bei Phase 1 (Stiche). Da die Pluspunkte aus Phase 5 exakt den Minuspunkten aus den Phasen 1 bis 4 entsprechen, ergibt die Summe aller Spielerkonten nach jedem vollständigen Durchgang genau <strong>0</strong>.</p>
+            <p>Gespielt wird so lange, wie die Runde möchte (z. B. bis jeder Spieler einmal in jeder Phase Geber war). Sieger ist am Ende, wer den höchsten Gesamtpunktestand erreicht.</p>
+            <div class="rules-callout">
+              Hinweis: Alle Punktewerte sowie die Aufteilung beim Unter ansetzen lassen sich in den Einstellungen (⚙️) flexibel als Hausregeln anpassen.
+            </div>
+          </div>
+
+          <button type="button" id="rules-close-bottom" class="btn-emerald">Verstanden</button>
+        </div>
+      `;
+
+      overlay.classList.add('open');
+      document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('rules-close-bottom').onclick = closeModal;
+    }
+
+    function openArchiveConfirmModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = `
+        <div style="text-align: center; padding: 6px 2px;">
+          <div style="font-size: 36px; margin-bottom: 8px;">🏆</div>
+          <h3 class="modal-title" style="margin-bottom: 8px;">Spiel abschließen & archivieren?</h3>
+          <p class="text-sm text-muted" style="margin: 0 0 18px;">
+            Der aktuelle Stand wird dauerhaft in der Ewigen Bestenliste gespeichert.
+          </p>
+          <div class="stack-sm">
+            <button type="button" id="arch-save-rematch" class="btn-emerald">Speichern & Revanche starten</button>
+            <button type="button" id="arch-save-only" class="btn-secondary">Speichern & Archiv ansehen</button>
+            <button type="button" id="arch-cancel" class="link-btn" style="margin-top: 4px;">Abbrechen</button>
+          </div>
+        </div>
+      `;
+      overlay.classList.add('open');
+      document.getElementById('arch-save-rematch').onclick = () => archiveCurrentGame(true);
+      document.getElementById('arch-save-only').onclick = () => archiveCurrentGame(false);
+      document.getElementById('arch-cancel').onclick = closeModal;
+    }
+
+    function openSettingsModal() {
+      const overlay = document.getElementById('modal-overlay');
+      const box = document.getElementById('modal-box');
+      const count = state.playerCount;
+      const pv = getPointValues();
+      const pot = getPotTotal(count);
+      const payouts = getCurrentPayouts();
+      const payoutSum = payouts.reduce((a, b) => a + b, 0);
+
+      const phasePointConfigs = [
+        { key: 'stiche', label: 'Stiche (je Stich)', sub: `${count === 4 ? 8 : 10} Stiche = ${(count === 4 ? 8 : 10) * pv.stiche} Pkt.` },
+        { key: 'herz', label: 'Herz (je Karte)', sub: `8 Karten = ${8 * pv.herz} Pkt.` },
+        { key: 'ober', label: 'Ober (je Karte)', sub: `4 Ober = ${4 * pv.ober} Pkt.` },
+        { key: 'herzkoenig', label: 'Herz König', sub: `1 Karte = ${pv.herzkoenig} Pkt.` }
+      ];
+
+      box.innerHTML = `
+        <div class="modal-header">
+          <h3 class="modal-title">Einstellungen</h3>
+          <button type="button" id="modal-close" class="modal-close">✕</button>
+        </div>
+
+        <div class="stack">
+          <!-- Spielernamen bearbeiten -->
+          <div>
+            <span class="section-label">Spielernamen</span>
+            <div class="grid-2">
+              ${state.players.map((p, idx) => `
+                <input type="text" class="text-input" data-modal-name="${idx}" value="${escapeHtml(p.name)}" maxlength="18" />
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Darstellung & Komfort -->
+          <div class="toggle-box stack-sm">
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Dark Mode 🌙</div>
+                <div class="toggle-desc">Dunkles Design für den Spielabend</div>
+              </div>
+              <button type="button" id="modal-toggle-theme" class="switch ${theme === 'dark' ? 'on' : ''}">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+            <div class="toggle-row" style="padding-top: 10px; border-top: 1px solid var(--border);">
+              <div>
+                <div class="toggle-title">Bildschirm wach halten 💡</div>
+                <div class="toggle-desc">Verhindert automatisches Sperren</div>
+              </div>
+              <button type="button" id="modal-toggle-wakelock" class="switch ${wakeLockEnabled ? 'on' : ''}">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Punkte-Modus -->
+          <div class="toggle-box">
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Punkte-Modus</div>
+                <div class="toggle-desc">Punkte zählen & Topf aufteilen</div>
+              </div>
+              <button type="button" id="modal-toggle-points" class="switch ${state.pointsMode ? 'on' : ''}">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Punkteverteilung (nur hier in den Einstellungen) -->
+          ${state.pointsMode ? `
+            <div class="toggle-box">
+              <div class="row-between" style="margin-bottom: 10px;">
+                <span class="text-xs fw-extra" style="text-transform: uppercase; letter-spacing: 0.05em;">Punkte pro Phase</span>
+                <span class="text-xs fw-bold text-muted">Topf: ${pot} Pkt.</span>
+              </div>
+              <div class="stack-sm">
+                ${phasePointConfigs.map(cfg => `
+                  <div class="payout-row">
+                    <div>
+                      <div class="text-sm fw-bold">${cfg.label}</div>
+                      <div class="text-xs text-muted">${cfg.sub}</div>
+                    </div>
+                    <div class="stepper-mini">
+                      <button type="button" class="mini-btn" data-modal-pv-dec="${cfg.key}" ${pv[cfg.key] <= 0 ? 'disabled' : ''}>−</button>
+                      <span class="mini-val">${pv[cfg.key]}</span>
+                      <button type="button" class="mini-btn" data-modal-pv-inc="${cfg.key}">+</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="toggle-box">
+              <div class="row-between" style="margin-bottom: 10px;">
+                <span class="text-xs fw-extra" style="text-transform: uppercase; letter-spacing: 0.05em;">Unter ansetzen (Aufteilung)</span>
+                <span class="text-xs fw-extra ${payoutSum === pot ? 'text-green' : 'text-muted'}">Summe: ${payoutSum} Pkt.</span>
+              </div>
+              <div class="stack-sm">
+                ${payouts.map((val, r) => `
+                  <div class="payout-row">
+                    <span class="text-sm fw-bold">${r + 1}. Platz</span>
+                    <div class="stepper-mini">
+                      <button type="button" class="mini-btn" data-modal-payout-dec="${r}" ${val <= 0 ? 'disabled' : ''}>−</button>
+                      <span class="mini-val">${val}</span>
+                      <button type="button" class="mini-btn" data-modal-payout-inc="${r}">+</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              ${payoutSum !== pot ? `
+                <div class="text-xs text-muted" style="margin-top: 8px;">
+                  Hinweis: Summe (${payoutSum} Pkt.) weicht vom Runden-Topf (${pot} Pkt.) ab – frei anpassbar.
+                </div>
+              ` : ''}
+              <div style="margin-top: 10px;">
+                <button type="button" id="modal-reset-all-points" class="btn-secondary" style="padding: 10px 12px; font-size: 13px;">
+                  Auf Standard zurücksetzen
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <button type="button" id="modal-new-game-ask" class="btn-danger-soft">
+            Neues Spiel starten
+          </button>
+        </div>
+      `;
+
+      overlay.classList.add('open');
+
+      document.getElementById('modal-close').onclick = closeModal;
+
+      box.querySelectorAll('[data-modal-name]').forEach(input => {
+        input.oninput = () => {
+          const idx = Number(input.dataset.modalName);
+          const val = input.value.trim();
+          state.players[idx].name = val || `Spieler ${idx + 1}`;
+          state.setupNames[idx] = input.value;
+          saveState();
+        };
+      });
+
+      document.getElementById('modal-toggle-theme').onclick = () => {
+        toggleTheme();
+        openSettingsModal();
+      };
+
+      document.getElementById('modal-toggle-wakelock').onclick = async () => {
+        await toggleWakeLock();
+        openSettingsModal();
+      };
+
+      document.getElementById('modal-toggle-points').onclick = () => {
+        state.pointsMode = !state.pointsMode;
+        state.activeTab = 'play';
+        resetPhaseInputs();
+        saveState();
+        render();
+        openSettingsModal();
+      };
+
+      box.querySelectorAll('[data-modal-pv-dec]').forEach(btn => {
+        const key = btn.dataset.modalPvDec;
+        attachHoldAction(btn, () => {
+          if (state.pointValues[key] <= 0) return false;
+          state.pointValues[key] -= 1;
+          saveState();
+          openSettingsModal();
+          return state.pointValues[key] > 0;
+        });
+      });
+
+      box.querySelectorAll('[data-modal-pv-inc]').forEach(btn => {
+        const key = btn.dataset.modalPvInc;
+        attachHoldAction(btn, () => {
+          state.pointValues[key] += 1;
+          saveState();
+          openSettingsModal();
+          return true;
+        });
+      });
+
+      box.querySelectorAll('[data-modal-payout-dec]').forEach(btn => {
+        const r = Number(btn.dataset.modalPayoutDec);
+        attachHoldAction(btn, () => {
+          if (state.payouts[count][r] <= 0) return false;
+          state.payouts[count][r] -= 1;
+          saveState();
+          openSettingsModal();
+          return state.payouts[count][r] > 0;
+        });
+      });
+
+      box.querySelectorAll('[data-modal-payout-inc]').forEach(btn => {
+        const r = Number(btn.dataset.modalPayoutInc);
+        attachHoldAction(btn, () => {
+          state.payouts[count][r] += 1;
+          saveState();
+          openSettingsModal();
+          return true;
+        });
+      });
+
+      const resetBtn = document.getElementById('modal-reset-all-points');
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          state.pointValues = { ...DEFAULT_POINT_VALUES };
+          state.payouts[count] = [...DEFAULT_PAYOUTS[count]];
+          saveState();
+          openSettingsModal();
+          showToast('Alle Punktewerte auf Standard zurückgesetzt.');
+        };
+      }
+
+      document.getElementById('modal-new-game-ask').onclick = openConfirmNewGameModal;
+    }
+
+    function openConfirmNewGameModal() {
+      const box = document.getElementById('modal-box');
+      box.innerHTML = `
+        <div style="text-align: center; padding: 8px 4px;">
+          <div style="font-size: 36px; margin-bottom: 8px;" class="text-heart">♥</div>
+          <h3 class="modal-title" style="margin-bottom: 8px;">Neues Spiel starten?</h3>
+          <p class="text-sm text-muted" style="margin: 0 0 20px;">
+            Der aktuelle Punktestand und Verlauf gehen verloren. Die Spielernamen bleiben erhalten.
+          </p>
+          <div class="grid-2">
+            <button type="button" id="confirm-cancel" class="btn-secondary">Abbrechen</button>
+            <button type="button" id="confirm-yes" class="btn-primary" style="padding: 13px 16px; font-size: 14px;">Ja, neu starten</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('confirm-cancel').onclick = closeModal;
+      document.getElementById('confirm-yes').onclick = () => {
+        state.screen = 'setup';
+        state.history = [];
+        resetPhaseInputs();
+        saveState();
+        closeModal();
+        render();
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      render();
+    }
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    // ==========================================================================
+    // HAUPT-RENDER & EVENTS
+    // ==========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.screen === 'setup') {
+        app.innerHTML = renderSetup();
+      } else if (state.screen === 'archive') {
+        app.innerHTML = renderArchiveScreen();
+      } else {
+        app.innerHTML = renderGame();
+      }
+      bindEvents();
+    }
+
+    function bindEvents() {
+      const btnRules = document.getElementById('btn-rules');
+      if (btnRules) btnRules.onclick = openRulesModal;
+
+      const btnTheme = document.getElementById('btn-theme');
+      if (btnTheme) btnTheme.onclick = toggleTheme;
+
+      const btnWake = document.getElementById('btn-wakelock');
+      if (btnWake) btnWake.onclick = toggleWakeLock;
+
+      // Archiv-Events
+      document.querySelectorAll('[data-share-archive]').forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.shareArchive);
+          const game = archive.find(g => g.id === id);
+          if (game) {
+            shareText(buildShareText(game.players, game.rounds, game.awards, game.date));
+          }
+        };
+      });
+
+      document.querySelectorAll('[data-delete-archive]').forEach(btn => {
+        btn.onclick = () => {
+          const id = Number(btn.dataset.deleteArchive);
+          archive = archive.filter(g => g.id !== id);
+          saveArchive();
+          render();
+          showToast('Spiel aus dem Archiv gelöscht.');
+        };
+      });
+
+      if (state.screen === 'setup') {
+        document.querySelectorAll('[data-set-count]').forEach(btn => {
+          btn.onclick = () => {
+            state.playerCount = Number(btn.dataset.setCount);
+            saveState();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-setup-name]').forEach(input => {
+          input.oninput = () => {
+            state.setupNames[Number(input.dataset.setupName)] = input.value;
+            saveState();
+          };
+        });
+
+        const togglePoints = document.getElementById('toggle-points-setup');
+        if (togglePoints) {
+          togglePoints.onclick = () => {
+            state.pointsMode = !state.pointsMode;
+            saveState();
+            render();
+          };
+        }
+
+        const startBtn = document.getElementById('start-game-btn');
+        if (startBtn) startBtn.onclick = startGame;
+
+        const openArchSetup = document.getElementById('btn-open-archive-setup');
+        if (openArchSetup) {
+          openArchSetup.onclick = () => {
+            state.screen = 'archive';
+            render();
+          };
+        }
+
+        const openRulesSetup = document.getElementById('btn-open-rules-setup');
+        if (openRulesSetup) openRulesSetup.onclick = openRulesModal;
+      } else if (state.screen === 'archive') {
+        const back1 = document.getElementById('btn-back-setup');
+        const back2 = document.getElementById('btn-back-setup-bottom');
+        const goBack = () => {
+          state.screen = 'setup';
+          render();
+        };
+        if (back1) back1.onclick = goBack;
+        if (back2) back2.onclick = goBack;
+      } else {
+        const btnUndo = document.getElementById('btn-undo');
+        if (btnUndo) btnUndo.onclick = undoLastRound;
+
+        const btnSettings = document.getElementById('btn-settings');
+        if (btnSettings) btnSettings.onclick = openSettingsModal;
+
+        const btnShareCurrent = document.getElementById('btn-share-current');
+        if (btnShareCurrent) {
+          btnShareCurrent.onclick = () => {
+            const rounds = state.history.filter(h => h.type === 'points').length;
+            shareText(buildShareText(state.players, rounds, computeEveningAwards()));
+          };
+        }
+
+        const btnArchiveCurrent = document.getElementById('btn-archive-current');
+        if (btnArchiveCurrent) btnArchiveCurrent.onclick = openArchiveConfirmModal;
+
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.onclick = () => {
+            state.activeTab = btn.dataset.tab;
+            saveState();
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-player-stats]').forEach(btn => {
+          btn.onclick = () => openPlayerStatsModal(Number(btn.dataset.playerStats));
+        });
+
+        document.querySelectorAll('[data-select-active]').forEach(btn => {
+          btn.onclick = () => setActivePlayerManually(Number(btn.dataset.selectActive));
+        });
+
+        const btnNextSimple = document.getElementById('btn-next-simple');
+        if (btnNextSimple) btnNextSimple.onclick = advanceTurnWithoutPoints;
+
+        document.querySelectorAll('[data-count-dec]').forEach(btn => {
+          const idx = Number(btn.dataset.countDec);
+          attachHoldAction(btn, () => {
+            if (state.inputCounts[idx] <= 0) return false;
+            state.inputCounts[idx] -= 1;
+            render();
+            return state.inputCounts[idx] > 0;
+          });
+        });
+
+        document.querySelectorAll('[data-count-inc]').forEach(btn => {
+          const idx = Number(btn.dataset.countInc);
+          attachHoldAction(btn, () => {
+            const target = getPhaseTargetCount(state.phaseIndex, state.playerCount);
+            const sum = state.inputCounts.reduce((a, b) => a + b, 0);
+            if (sum >= target) return false;
+            state.inputCounts[idx] += 1;
+            render();
+            return (sum + 1) < target;
+          });
+        });
+
+        document.querySelectorAll('[data-select-king]').forEach(btn => {
+          btn.onclick = () => {
+            state.selectedKingIndex = Number(btn.dataset.selectKing);
+            render();
+          };
+        });
+
+        document.querySelectorAll('[data-toggle-unter]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.toggleUnter);
+            const existing = state.unterOrder.indexOf(idx);
+            if (existing !== -1) {
+              state.unterOrder.splice(existing, 1);
+            } else if (state.unterOrder.length < state.playerCount) {
+              state.unterOrder.push(idx);
+            }
+            render();
+          };
+        });
+
+        const btnResetUnter = document.getElementById('btn-reset-unter');
+        if (btnResetUnter) {
+          btnResetUnter.onclick = () => {
+            state.unterOrder = [];
+            render();
+          };
+        }
+
+        const btnSubmit = document.getElementById('btn-submit-phase');
+        if (btnSubmit) btnSubmit.onclick = submitPhasePoints;
+      }
+    }
+
+    window.onload = () => {
+      applyTheme();
+      render();
+    };
+  </script>
+</body>
+</html>
