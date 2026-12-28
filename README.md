@@ -1,121 +1,89 @@
-♥️ Herzln – Kartenspiel Begleiter
+# ♥️ Herzln – Card Game Companion
 
-Eine moderne, mobilfreundliche Web-App für das österreichische Kartenspiel Herzln (mit Schnapskarten) für 3 oder 4 Spieler.
+A modern, responsive Progressive Web App (PWA) for the Austrian card game **Herzln** (played with *Schnapskarten*) for 3 or 4 players.
 
-Die gesamte App besteht aus einer einzigen, eigenständigen HTML-Datei – ohne externe Abhängigkeiten, komplett offline-fähig und ideal zum Hosten über GitHub Pages oder zum direkten Teilen im Freundeskreis.
+The app has zero external dependencies and requires no build step. It works completely offline and is ideal for hosting via **GitHub Pages** or opening directly from your local file system.
 
-✨ Features
+## ✨ Features
 
-👥 3 oder 4 Spieler: Frei wählbare Spielernamen, die automatisch gespeichert werden.
+* **👥 3 or 4 Players & Profiles:** Customizable player names with quick selection for returning players, profile renaming, and duplicate merging.
+* **🃏 Automatic Dealer Tracking:** Freely choose the starting dealer in the first phase; after that, the dealer rotates automatically clockwise.
+* **🔢 Optional Points Mode:** Play with full automatic score calculation or in a lightweight mode that only tracks the dealer and current phase.
+* **⚙️ Flexible House Rules:** Customize point values for every phase as well as the payout split for *Unter ansetzen* in Settings, with one-tap reset to defaults.
+* **⚡ Fast & Safe Input:** Hold-to-repeat on `+` and `−` buttons (swipe-safe on touchscreens), keyboard support (`Enter`/`Space`), and protection against accidental double-tap zoom on iPad.
+* **📱 Responsive & PWA:** Optimized for smartphones, iPads (portrait and landscape with split-view and a 2×2 input grid), and desktop browsers—including app installation, offline caching, and automatic updates.
+* **📊 Player Statistics:** Tap any player in the standings or history to see exact counts for tricks (*Stiche*), Hearts (*Herz*), *Ober*, King of Hearts (*Herz König*), and *Unter ansetzen* placements.
+* **🏅 Table Awards:** Automatic awards such as *Herz-König-Magnet*, *Ober-Sammler*, *Herz-Brecher*, *Stich-Maschine*, *Unter-Legende*, and *Glückspilz*.
+* **🏆 All-Time Leaderboard & Archive:** Save completed game nights locally, compare all-time stats, share results, and delete entries with a confirmation dialog.
+* **💾 Backup (Export & Import):** Export and import your full game state, player profiles, archive, and theme as a JSON file.
+* **📤 Share Results:** Generate a ready-to-send summary (podium & awards) for WhatsApp or other messaging apps with a single tap.
+* **📖 Built-In Rules:** Complete Herzln ruleset accessible anytime directly inside the app.
+* **🌙 Dark Mode & 👁️ Wake Lock:** Eye-friendly dark theme for game nights and an optional screen wake lock toggle (`👁️`/`💤`) to keep the display awake at the table.
+* **↩️ Undo & Auto-Save:** Automatic saving to `localStorage` plus undo support for the last phase, after deleting an archived game, and after starting a new game.
 
-🃏 Automatische Geber-Anzeige: In der ersten Runde wird der Start-Geber frei gewählt; ab der zweiten Runde wechselt der Geber automatisch und sicher im Kreis.
+## 🃏 The 5 Phases (Default Scoring)
 
-🔢 Optionaler Punkte-Modus: Entweder komplett mit automatischer Punkteabrechnung oder im schlanken Modus (zeigt nur Geber & aktuelle Phase).
+| Phase | Goal | Default Scoring | Pot Share |
+| :--- | :--- | :--- | :--- |
+| **1. Stiche (Tricks)** | Avoid winning tricks | −1 pt per trick | 8 pts (4p) / 10 pts (3p) |
+| **2. Herz (Hearts)** | Avoid taking Heart cards | −1 pt per Heart | 8 pts (8 cards) |
+| **3. Ober** | Avoid taking Ober cards | −2 pts per Ober | 8 pts (4 Ober) |
+| **4. Herz König (King of Hearts)** | Avoid taking the King of Hearts | −8 pts | 8 pts (1 card) |
+| **5. Unter ansetzen** | Empty your hand first | Plus points by rank | +32 pts (4p) / +34 pts (3p) |
 
-⚙️ Flexible Hausregeln: Alle Punktewerte pro Phase sowie die Aufteilung beim Unter ansetzen lassen sich in den Einstellungen beliebig anpassen und jederzeit auf den Standard zurücksetzen.
+**Default Payout Split for *Unter ansetzen***
 
-⚡ Schnelle Eingabe (Hold-to-Repeat): Durch Gedrückthalten der +- und −-Buttons zählen die Werte automatisch schneller hoch bzw. runter.
+* **4 Players (32 points):** 1st `+15` · 2nd `+10` · 3rd `+5` · 4th `+2`
+* **3 Players (34 points):** 1st `+20` · 2nd `+10` · 3rd `+4`
 
-📊 Spieler-Statistiken: Ein Tipp auf einen Spielernamen im Punktestand oder Verlauf zeigt genau an, wie oft Stiche, Herzen, Ober, Herz König und welche Platzierungen beim Unter ansetzen erzielt wurden.
+## 📁 Project Structure
 
-🏅 Abend-Awards: Automatische Auszeichnungen wie Herz-König-Magnet, Ober-Sammler, Herz-Brecher, Stich-Maschine, Unter-Legende und Glückspilz.
+```text
+├── index.html      # Entry point & Content-Security-Policy
+├── styles.css      # Responsive styling (Light/Dark mode, iPad & desktop layouts)
+├── storage.js      # localStorage persistence, state validation & JSON backup
+├── logic.js        # Phase config, scoring, undo, profiles & statistics
+├── ui.js           # HTML rendering for screens & modals
+├── app.js          # Event handling, keyboard/touch controls & PWA lifecycle
+├── manifest.json   # PWA manifest (icons, standalone display mode)
+├── sw.js           # Service Worker (offline cache & network timeout fallback)
+└── tests.js        # Unit tests for logic, profiles, backup & state recovery
+```
 
-🏆 Ewige Bestenliste & Archiv: Abgeschlossene Spielabende lassen sich lokal im Browser speichern, vergleichen und jederzeit teilen.
+## 🚀 Usage & Hosting
 
-📤 Ergebnis teilen: Erstellt per Knopfdruck eine fertige Zusammenfassung (Podium & Awards) für WhatsApp & Co.
+### Option 1: GitHub Pages (Recommended)
 
-📖 Integriertes Regelwerk: Komplette Herzln-Anleitung jederzeit direkt in der App abrufbar.
+1. Place all files in the root directory of your repository.
+2. Go to **Settings → Pages** in your repository.
+3. Under **Build and deployment → Source**, select **Deploy from a branch** and choose `main` (`/ (root)`).
+4. After 1–2 minutes, the app will be live at `https://<your-username>.github.io/Herzln/`.
 
-🌙 Dark Mode & 💡 Wake Lock: Augenschonender Abend-Modus und optionaler Schalter, damit sich das Handy-Display am Spieltisch nicht sperrt.
+*Privacy note:* The app includes `<meta name="robots" content="noindex, nofollow">` so private game groups are not indexed by search engines.
 
-↩️ Rückgängig (Undo) & Auto-Save: Jede Eingabe wird automatisch im localStorage gesichert; die letzte Runde lässt sich jederzeit rückgängig machen.
+### Option 2: Install as a PWA
 
-🃏 Die 5 Phasen (Standardwertung)
+* **Android / Desktop (Chrome):** Tap the **“📲 App installieren”** button inside the app, or use the browser menu (**Install app** / **Add to Home screen**).
+* **iPhone / iPad (Safari):** Open the link in Safari → **Share icon** → **Add to Home Screen**.
 
-Phase
+### Option 3: Local / Offline
 
-Ziel
+Download the repository and double-click `index.html` to open it directly in your browser—no web server or internet connection required.
 
-Standard-Wertung
+## 🧪 Running Tests
 
-Topf-Anteil
+Unit tests covering scoring, undo, player profiles, duplicate names, backup export/import, and corrupted state recovery are included:
 
-1. Stiche
+```bash
+node tests.js
+```
 
-Keine Stiche machen
+## 💾 Data Storage
 
-−1 Pkt. pro Stich
+All game states, player profiles, settings, and the archive are stored exclusively locally in your browser (`localStorage`). You can export all data as a JSON file at any time via **Archiv / Einstellungen → Backup sichern** and restore it on another device. There is no tracking, no third-party cookies, and no server communication.
 
-8 Pkt. (4 Sp.) / 10 Pkt. (3 Sp.)
+## 🛠️ Technology
 
-2. Herz
-
-Keine Herz-Karten stechen
-
-−1 Pkt. pro Herz
-
-8 Pkt. (8 Karten)
-
-3. Ober
-
-Keine Ober stechen
-
-−2 Pkt. pro Ober
-
-8 Pkt. (4 Ober)
-
-4. Herz König
-
-Nicht den Herz König kassieren
-
-−8 Pkt.
-
-8 Pkt. (1 Karte)
-
-5. Unter ansetzen
-
-Handkarten zuerst ablegen
-
-Pluspunkte nach Platz
-
-+32 Pkt. (4 Sp.) / +34 Pkt. (3 Sp.)
-
-Standard-Aufteilung beim Unter ansetzen
-
-4 Spieler (32 Punkte): 1. Platz +15 · 2. Platz +10 · 3. Platz +5 · 4. Platz +2
-
-3 Spieler (34 Punkte): 1. Platz +20 · 2. Platz +10 · 3. Platz +4
-
-🚀 Nutzung & Hosting
-
-Option 1: Über GitHub Pages (Empfohlen)
-
-Stelle sicher, dass die Hauptdatei im Repository index.html heißt (falls sie noch herzl-app.html heißt, einfach umbenennen).
-
-Gehe im Repository auf Settings → Pages.
-
-Wähle unter Build and deployment → Source den Punkt Deploy from a branch und wähle den Branch main (/ (root)).
-
-Nach ca. 1 Minute ist die App unter https://<dein-benutzername>.github.io/Herzln/ erreichbar.
-
-Hinweis zur Privatsphäre: Die App enthält <meta name="robots" content="noindex, nofollow">, damit private Spielrunden nicht in Suchmaschinen indiziert werden.
-
-Option 2: Als App auf dem Smartphone speichern
-
-Android (Chrome): GitHub-Pages-Link in Chrome öffnen → Menü (⋮) → Zum Startbildschirm hinzufügen.
-
-iPhone (Safari): Link in Safari öffnen → Teilen-Symbol → Zum Home-Bildschirm.
-
-Option 3: Komplett lokal / offline
-
-Einfach die HTML-Datei herunterladen und direkt im Browser öffnen – es wird weder ein Server noch eine Internetverbindung benötigt.
-
-💾 Datenspeicherung
-
-Alle Spielstände, Einstellungen und das Archiv werden ausschließlich lokal im Browser (localStorage) gespeichert. Es gibt kein Tracking, keine Cookies von Drittanbietern und keine Server-Übertragung.
-
-🛠️ Technologie
-
-Reines HTML5, CSS3 & Vanilla JavaScript (Single-File-Architektur)
-
-Keine Frameworks, kein Build-Schritt, keine externen CDNs
+* Plain HTML5, CSS3 & Vanilla JavaScript (modularized without ES modules for full `file://` compatibility)
+* Progressive Web App (Service Worker + Web App Manifest)
+* No frameworks, no build step, no external CDNs
